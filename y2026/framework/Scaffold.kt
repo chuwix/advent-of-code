@@ -32,5 +32,7 @@ fun scaffold(root: Path, day: Int): Path {
 fun main(args: Array<String>) {
     require(args.size == 2) { "Pass the project directory and -Pday=<number>" }
     val day = args[1].toIntOrNull() ?: error("Specify a day with -Pday=<number>")
-    println("Created ${scaffold(Path.of(args[0]), day)}")
+    val root = Path.of(args[0])
+    println("Created ${scaffold(root, day)}")
+    downloadDay(root, day)
 }

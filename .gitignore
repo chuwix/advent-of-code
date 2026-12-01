@@ -1,4 +1,8 @@
 # Byte-compiled / optimized / DLL files
+/y2026/.gradle/
+/y2026/d*/cases.tsv
+/y2026/d*/**/*.txt
+/y2026/d*/fixtures/
 __pycache__/
 *.py[codz]
 *$py.class

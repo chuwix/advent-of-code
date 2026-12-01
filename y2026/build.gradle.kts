@@ -7,6 +7,7 @@ repositories {
 }
 
 dependencies {
+    testImplementation("org.jsoup:jsoup:1.21.2")
     testImplementation(kotlin("test-junit5"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -35,5 +36,14 @@ tasks.register<JavaExec>("newDay") {
     dependsOn(tasks.testClasses)
     classpath = sourceSets.test.get().runtimeClasspath
     mainClass = "aoc.ScaffoldKt"
+    args(projectDir.absolutePath, providers.gradleProperty("day").orElse("").get())
+}
+
+tasks.register<JavaExec>("fetchDay") {
+    group = "advent of code"
+    description = "Download available task parts and missing inputs for an existing day (-Pday=1)."
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "aoc.DownloadKt"
     args(projectDir.absolutePath, providers.gradleProperty("day").orElse("").get())
 }

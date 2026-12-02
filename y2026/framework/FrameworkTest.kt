@@ -53,7 +53,7 @@ class FrameworkTest {
         directory.resolve("input_test_p2.txt").writeText("other\n")
         val days = mutableListOf<Int>()
         val factory: (Int) -> Puzzle = { days.add(it); ToyPuzzle() }
-        assertEquals("ABC", runDay(1, 1, root = root, puzzle = factory))
+        assertEquals("ABC", runDay(1, 1, InputKind.REAL_SHARED, root = root, puzzle = factory))
         assertEquals(5, runDay(1, 2, InputKind.EXAMPLE, root = root, puzzle = factory))
         assertEquals(listOf(1, 1), days)
     }
@@ -67,16 +67,16 @@ class FrameworkTest {
             override fun parse2(input: String): Int = input.length
             override fun part2(data: Int): Any = error("Synthetic solver failure")
         } }
-        assertFailsWith<NotImplementedError> { runDay(1, 1, root = root, puzzle = factory) }
-        assertFailsWith<IllegalStateException> { runDay(1, 2, root = root, puzzle = factory) }
+        assertFailsWith<NotImplementedError> { runDay(1, 1, InputKind.REAL_SHARED, root = root, puzzle = factory) }
+        assertFailsWith<IllegalStateException> { runDay(1, 2, InputKind.REAL_SHARED, root = root, puzzle = factory) }
     }
 
     @Test
     fun `runner rejects invalid arguments before creating a puzzle`() {
         val factory: (Int) -> Puzzle = { error("Must not load a puzzle") }
-        assertFailsWith<IllegalArgumentException> { runDay(0, 1, root = root, puzzle = factory) }
-        assertFailsWith<IllegalArgumentException> { runDay(1, 3, root = root, puzzle = factory) }
-        assertFailsWith<IllegalArgumentException> { runDay(1, 1, root = root, puzzle = factory) }
+        assertFailsWith<IllegalArgumentException> { runDay(0, 1, InputKind.REAL_SHARED, root = root, puzzle = factory) }
+        assertFailsWith<IllegalArgumentException> { runDay(1, 3, InputKind.REAL_SHARED, root = root, puzzle = factory) }
+        assertFailsWith<IllegalArgumentException> { runDay(1, 1, InputKind.REAL_SHARED, root = root, puzzle = factory) }
     }
 
     @Test
@@ -101,7 +101,7 @@ class FrameworkTest {
         assertEquals(4, Regex("@Test\\b").findAll(tests).count())
         assertEquals(4, Regex("@Disabled\\(").findAll(tests).count())
         assertTrue(tests.contains("runDay(day = 3, part = 1, input = InputKind.EXAMPLE)"))
-        assertTrue(tests.contains("runDay(day = 3, part = 2)"))
+        assertTrue(tests.contains("runDay(day = 3, part = 2, input = InputKind.REAL_SHARED)"))
         assertFalse(tests.contains("DayChecks"))
         assertFalse(Files.exists(directory.resolve("cases.tsv")))
         assertFailsWith<IllegalArgumentException> { scaffold(root, 0) }
@@ -111,6 +111,8 @@ class FrameworkTest {
     fun `input matrix supports shared real separate real examples and filename overrides`() {
         assertEquals("input_test.txt", inputFilename(1, InputKind.EXAMPLE))
         assertEquals("input_test_p2.txt", inputFilename(2, InputKind.EXAMPLE))
+        assertEquals("input_test.txt", inputFilename(1, InputKind.EXAMPLE_SHARED))
+        assertEquals("input_test.txt", inputFilename(2, InputKind.EXAMPLE_SHARED))
         assertEquals("input.txt", inputFilename(1, InputKind.REAL_SHARED))
         assertEquals("input.txt", inputFilename(2, InputKind.REAL_SHARED))
         assertEquals("input.txt", inputFilename(1, InputKind.REAL))
@@ -119,7 +121,10 @@ class FrameworkTest {
         directory.resolve("input.txt").writeText("shared")
         directory.resolve("custom.txt").writeText("other")
         val factory: (Int) -> Puzzle = { ToyPuzzle() }
-        assertEquals(6, runDay(1, 2, root = root, puzzle = factory))
+        assertEquals(6, runDay(1, 2, InputKind.REAL_SHARED, root = root, puzzle = factory))
+        directory.resolve("input_test.txt").writeText("example")
+        assertEquals(7, runDay(1, 2, InputKind.EXAMPLE_SHARED, root = root, puzzle = factory))
+        assertFailsWith<IllegalArgumentException> { runDay(1, 2, InputKind.EXAMPLE, root = root, puzzle = factory) }
         assertFailsWith<IllegalArgumentException> { runDay(1, 2, InputKind.REAL, root = root, puzzle = factory) }
         directory.resolve("input_p2.txt").writeText("separate")
         assertEquals(8, runDay(1, 2, InputKind.REAL, root = root, puzzle = factory))

@@ -3,11 +3,12 @@ package aoc
 import java.nio.file.Files
 import java.nio.file.Path
 
-enum class InputKind { EXAMPLE, REAL_SHARED, REAL }
+enum class InputKind { EXAMPLE_SHARED, EXAMPLE, REAL_SHARED, REAL }
 
-fun inputFilename(part: Int, kind: InputKind = InputKind.REAL_SHARED): String {
+fun inputFilename(part: Int, kind: InputKind): String {
     require(part == 1 || part == 2) { "Part must be 1 or 2" }
     return when (kind) {
+        InputKind.EXAMPLE_SHARED -> "input_test.txt"
         InputKind.EXAMPLE -> if (part == 1) "input_test.txt" else "input_test_p2.txt"
         InputKind.REAL_SHARED -> "input.txt"
         InputKind.REAL -> if (part == 1) "input.txt" else "input_p2.txt"

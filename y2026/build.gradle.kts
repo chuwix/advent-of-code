@@ -50,7 +50,7 @@ tasks.register<JavaExec>("fetchDay") {
 
 tasks.register<JavaExec>("runDay") {
     group = "advent of code"
-    description = "Run a solution (-Pday=N -Ppart=1|2 [-Pkind=EXAMPLE|REAL_SHARED|REAL] [-Pinput=filename])."
+    description = "Run a solution (-Pday=N -Ppart=1|2 -Pkind=EXAMPLE_SHARED|EXAMPLE|REAL_SHARED|REAL [-Pinput=filename])."
     dependsOn(tasks.testClasses)
     classpath = sourceSets.test.get().runtimeClasspath
     mainClass = "aoc.RunDayKt"
@@ -58,7 +58,7 @@ tasks.register<JavaExec>("runDay") {
         projectDir.absolutePath,
         providers.gradleProperty("day").orElse("").get(),
         providers.gradleProperty("part").orElse("").get(),
-        providers.gradleProperty("kind").orElse("REAL_SHARED").get(),
+        providers.gradleProperty("kind").orElse("").get(),
         providers.gradleProperty("input").orElse("").get(),
     )
 }

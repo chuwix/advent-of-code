@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm") version "2.2.21"
+    kotlin("jvm") version "2.4.21"
 }
 
 repositories {
@@ -14,7 +14,7 @@ dependencies {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(26)
     sourceSets.named("test") {
         kotlin.setSrcDirs(listOf(projectDir))
         kotlin.include("framework/**/*.kt", "d*/**/*.kt")

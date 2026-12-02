@@ -1,6 +1,8 @@
 # Advent of Code 2026
 
-Open `y2026` as a Gradle project in IntelliJ IDEA. Use JDK 21 as the Gradle JVM and toolchain. The Gradle wrapper downloads its pinned distribution on first use; dependencies come from Maven Central.
+Open `y2026` as a Gradle project in IntelliJ IDEA. Use JDK 26 as the Project SDK, Gradle JVM, and toolchain. For command-line builds, set `JAVA_HOME` to your JDK 26 installation; the IDE's Project SDK setting does not configure your shell. The Gradle wrapper downloads its pinned distribution on first use; dependencies come from Maven Central.
+
+The build uses Kotlin 2.4.21, Gradle 9.7.0, and JDK 26: the latest Java bytecode target and highest Gradle version in this stable Kotlin release's fully supported range. Compilation and tests use JDK 26 without bytecode-target overrides.
 
 ## Daily workflow
 

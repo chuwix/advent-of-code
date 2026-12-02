@@ -6,7 +6,6 @@ import kotlin.test.assertEquals
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
-@Disabled("Solution implementation remains local; enable after implementing the day")
 class Day01Test {
     @Test
     fun `part 1 example`() {

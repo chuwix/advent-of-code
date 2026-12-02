@@ -1,16 +1,42 @@
 package y2026.d01
 
-import aoc.Puzzle
-import aoc.PuzzlePart
+import aoc.TypedPuzzle
+import kotlin.collections.groupingBy
 
-class Day01 : Puzzle {
-    override val part1 = object : PuzzlePart<String> {
-        override fun parse(input: String): String = TODO("Parse part 1 input")
-        override fun solve(data: String): Any = TODO("Implement part 1")
+class Day01 : TypedPuzzle<List<Int>, List<Int>> {
+    override fun parse1(input: String): List<Int> {
+        return input
+            .trim()
+            .split('\n')
+            .map { it.toInt() }
+            .toList()
     }
 
-    override val part2 = object : PuzzlePart<String> {
-        override fun parse(input: String): String = TODO("Parse part 2 input")
-        override fun solve(data: String): Any = TODO("Implement part 2")
+    override fun part1(data: List<Int>): Int {
+        return data.groupingBy { it }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .also { print(it) }
+            .take(3)
+            .map { it.key }
+            .reduce { acc, i -> acc * i }
     }
+
+    override fun parse2(input: String): List<Int> {
+        return parse1(input)
+    }
+
+    override fun part2(data: List<Int>): Any {
+        return data.groupingBy { it }
+            .eachCount()
+            .entries
+            .sortedBy { it.value }
+            .also { print(it) }
+            .take(3)
+            .map { it.key }
+            .reduce { acc, i -> acc * i }
+    }
+
+
 }

@@ -12,21 +12,66 @@ fun scaffold(root: Path, day: Int): Path {
         package y2026.d$number
 
         import aoc.Puzzle
+        import aoc.PuzzlePart
 
         class Day$number : Puzzle {
-            override fun part1(input: String): Any = TODO("Implement part 1")
-            override fun part2(input: String): Any = TODO("Implement part 2")
+            override val part1 = object : PuzzlePart<String> {
+                override fun parse(input: String): String = TODO("Parse part 1 input")
+                override fun solve(data: String): Any = TODO("Implement part 1")
+            }
+
+            override val part2 = object : PuzzlePart<String> {
+                override fun parse(input: String): String = TODO("Parse part 2 input")
+                override fun solve(data: String): Any = TODO("Implement part 2")
+            }
         }
     """.trimIndent() + "\n")
-    Files.writeString(directory.resolve("Day${number}Test.kt"), """
+    Files.writeString(directory.resolve("Day${number}Test.kt"), testTemplate(day))
+    return directory
+}
+
+fun testTemplate(day: Int): String {
+    require(day in 1..31) { "Day must be between 1 and 31" }
+    val number = "%02d".format(day)
+    return """
         package y2026.d$number
 
-        import aoc.DayChecks
+        import aoc.InputKind
+        import aoc.runDay
+        import kotlin.test.assertEquals
+        import org.junit.jupiter.api.Disabled
+        import org.junit.jupiter.api.Test
 
-        class Day${number}Test : DayChecks($day, ::Day$number)
-    """.trimIndent() + "\n")
-    Files.writeString(directory.resolve("cases.tsv"), "# part<TAB>name<TAB>input file<TAB>expected answer (or ? for unverified)\n")
-    return directory
+        class Day${number}Test {
+            @Test
+            @Disabled("Choose the example fixture and set the expected answer")
+            fun `part 1 example`() {
+                val result = runDay(day = $day, part = 1, input = InputKind.EXAMPLE)
+                assertEquals("REPLACE_WITH_EXPECTED", result.toString())
+            }
+
+            @Test
+            @Disabled("Set the verified personal-input answer")
+            fun `part 1 personal input`() {
+                val result = runDay(day = $day, part = 1)
+                assertEquals("REPLACE_WITH_EXPECTED", result.toString())
+            }
+
+            @Test
+            @Disabled("Choose the example fixture and set the expected answer")
+            fun `part 2 example`() {
+                val result = runDay(day = $day, part = 2, input = InputKind.EXAMPLE)
+                assertEquals("REPLACE_WITH_EXPECTED", result.toString())
+            }
+
+            @Test
+            @Disabled("Set the verified personal-input answer")
+            fun `part 2 personal input`() {
+                val result = runDay(day = $day, part = 2)
+                assertEquals("REPLACE_WITH_EXPECTED", result.toString())
+            }
+        }
+    """.trimIndent() + "\n"
 }
 
 fun main(args: Array<String>) {

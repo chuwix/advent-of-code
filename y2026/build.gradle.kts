@@ -47,3 +47,18 @@ tasks.register<JavaExec>("fetchDay") {
     mainClass = "aoc.DownloadKt"
     args(projectDir.absolutePath, providers.gradleProperty("day").orElse("").get())
 }
+
+tasks.register<JavaExec>("runDay") {
+    group = "advent of code"
+    description = "Run a solution (-Pday=N -Ppart=1|2 [-Pkind=EXAMPLE|REAL_SHARED|REAL] [-Pinput=filename])."
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "aoc.RunDayKt"
+    args(
+        projectDir.absolutePath,
+        providers.gradleProperty("day").orElse("").get(),
+        providers.gradleProperty("part").orElse("").get(),
+        providers.gradleProperty("kind").orElse("REAL_SHARED").get(),
+        providers.gradleProperty("input").orElse("").get(),
+    )
+}

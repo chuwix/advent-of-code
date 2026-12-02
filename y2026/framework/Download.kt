@@ -63,13 +63,8 @@ fun downloadDay(
                 articles.joinToString("\n") { it.outerHtml() } + "\n</body></html>\n"
             Files.writeString(task, html)
         }
-        articles.forEachIndexed { partIndex, article ->
-            article.select("pre code").forEachIndexed { exampleIndex, code ->
-                val file = directory.resolve("example-p${partIndex + 1}-${exampleIndex + 1}.txt")
-                if (!Files.exists(file)) Files.writeString(file, code.wholeText(), CREATE_NEW)
-            }
-        }
-        report("Task has ${articles.size} available part(s); examples saved. Review examples before adding test cases.")
+        populateExampleTests(root, day, Files.readString(task), report)
+        report("Task has ${articles.size} available part(s); example setup reviewed.")
         if (articles.size == 1) report("Part two is not available; rerun fetchDay after unlocking it.")
         val input = directory.resolve("input.txt")
         if (session != null && !Files.exists(input)) {
@@ -77,7 +72,7 @@ fun downloadDay(
             if (inputResponse.status == 200 && inputResponse.contentType.contains("text/plain") &&
                 inputResponse.body.isNotBlank() && !inputResponse.body.trimStart().startsWith("<")) {
                 Files.writeString(input, inputResponse.body, CREATE_NEW)
-                report("Personal input saved. Add cases.tsv entries with ? for unverified answers.")
+                report("Personal input saved. Use runDay to run a part, then record verified answers in Day tests.")
             } else {
                 report("Input unavailable (HTTP ${inputResponse.status}); check AoC login/unlock status. Nothing saved.")
             }

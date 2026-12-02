@@ -17,7 +17,7 @@ fun loadPuzzle(day: Int): Puzzle {
 fun runDay(
     day: Int,
     part: Int,
-    input: InputKind = InputKind.REAL_SHARED,
+    input: InputKind,
     filename: String? = null,
     root: Path = projectDirectory(),
     puzzle: (Int) -> Puzzle = ::loadPuzzle,
@@ -31,10 +31,11 @@ fun runDay(
 }
 
 fun main(args: Array<String>) {
-    require(args.size == 5) { "Pass project directory, -Pday=N, -Ppart=1|2, -Pkind=REAL_SHARED|REAL|EXAMPLE, and optional -Pinput=filename" }
+    require(args.size == 5) { "Pass project directory, -Pday=N, -Ppart=1|2, -Pkind=REAL_SHARED|REAL|EXAMPLE_SHARED|EXAMPLE, and optional -Pinput=filename" }
     val day = args[1].toIntOrNull() ?: error("Specify a day with -Pday=N")
     val part = args[2].toIntOrNull() ?: error("Specify a part with -Ppart=1|2")
-    val kind = InputKind.valueOf(args[3])
+    val kind = InputKind.entries.singleOrNull { it.name == args[3] }
+        ?: error("Specify -Pkind=REAL_SHARED|REAL|EXAMPLE_SHARED|EXAMPLE")
     val filename = args[4].ifBlank { null }
     val start = System.nanoTime()
     val answer = runDay(day, part, kind, filename, Path.of(args[0]))

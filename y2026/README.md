@@ -24,25 +24,27 @@ d01/
 
 `readInput(day, filename)` reads a fixture relative to that day; its default filename is `input.txt`. There is no case manifest or required test superclass. Missing fixtures, incorrect expectations, and unimplemented code fail enabled tests. Only explicitly disabled templates are skipped; no puzzle exceptions are converted into skips.
 
-`runDay(day, part, input = InputKind.REAL_SHARED, filename = null)` derives its default fixture from the part and input kind:
+`runDay(day, part, input, filename = null)` requires an explicit input kind and derives its fixture from that kind and the part:
 
 | Input kind | Part 1 | Part 2 |
 | --- | --- | --- |
+| `EXAMPLE_SHARED` | `input_test.txt` | `input_test.txt` |
 | `EXAMPLE` | `input_test.txt` | `input_test_p2.txt` |
-| `REAL_SHARED` (default) | `input.txt` | `input.txt` |
+| `REAL_SHARED` | `input.txt` | `input.txt` |
 | `REAL` | `input.txt` | `input_p2.txt` |
 
-An explicit `filename` overrides this selection. Missing fixtures fail without fallback. The downloader does not duplicate real inputs; create `input_p2.txt` yourself when needed. Recognized task examples are copied into the corresponding default example fixture without overwriting existing content. Example tests use `InputKind.EXAMPLE`; real-input templates use the shared default.
+An explicit `filename` overrides this selection, but the input kind must still be supplied. Missing fixtures fail without fallback. The downloader does not duplicate real inputs; create `input_p2.txt` yourself when needed. Recognized task examples are copied into the corresponding part-specific example fixture without overwriting existing content. Generated tests explicitly select `EXAMPLE` or `REAL_SHARED`; choose `EXAMPLE_SHARED` when both parts should read `input_test.txt`.
 
 ## Run an unknown answer
 
 Use the runner, not a test with an unknown expectation:
 
 ```sh
-./gradlew runDay -Pday=1 -Ppart=1
+./gradlew runDay -Pday=1 -Ppart=1 -Pkind=REAL_SHARED
 ./gradlew runDay -Pday=1 -Ppart=1 -Pkind=EXAMPLE
+./gradlew runDay -Pday=1 -Ppart=2 -Pkind=EXAMPLE_SHARED
 ./gradlew runDay -Pday=1 -Ppart=2 -Pkind=REAL
-./gradlew runDay -Pday=1 -Ppart=1 -Pinput=custom-example.txt
+./gradlew runDay -Pday=1 -Ppart=1 -Pkind=EXAMPLE -Pinput=custom-example.txt
 ```
 
 The `runDay` function returns the answer without printing, asserting, or submitting it. The CLI prints the returned answer and elapsed time (including loading and parsing). It resolves the scaffolded `y2026.dNN.DayNN` class, so no solution registry needs maintaining. Failures propagate normally. After you independently verify an answer, record it in the corresponding test and enable that test as a regression check.

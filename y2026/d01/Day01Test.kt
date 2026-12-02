@@ -16,7 +16,7 @@ class Day01Test {
 
     @Test
     fun `part 1 personal input`() {
-        val result = runDay(day = 1, part = 1)
+        val result = runDay(day = 1, part = 1, input = InputKind.REAL_SHARED)
         assertEquals(65837772, result)
     }
 
@@ -28,7 +28,7 @@ class Day01Test {
 
     @Test
     fun `part 2 personal input`() {
-        val result = runDay(day = 1, part = 2)
+        val result = runDay(day = 1, part = 2, input = InputKind.REAL_SHARED)
         assertEquals(49776384, result)
     }
 }

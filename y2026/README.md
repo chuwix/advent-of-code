@@ -35,6 +35,8 @@ d01/
 
 An explicit `filename` overrides this selection, but the input kind must still be supplied. Missing fixtures fail without fallback. The downloader does not duplicate real inputs; create `input_p2.txt` yourself when needed. Recognized task examples are copied into the corresponding part-specific example fixture without overwriting existing content. Generated tests explicitly select `EXAMPLE` or `REAL_SHARED`; choose `EXAMPLE_SHARED` when both parts should read `input_test.txt`.
 
+For inline examples, use `runDay(day = 3, part = 1, input = text)` with a raw `String`. This overload preserves the text and runs the selected part's parser and solver through the same path as file-based tests, without reading a fixture. Assert the returned result separately.
+
 ## Run an unknown answer
 
 Use the runner, not a test with an unknown expectation:

@@ -59,6 +59,53 @@ class FrameworkTest {
     }
 
     @Test
+    fun `inline runner preserves raw text and parses before solving the selected part`() {
+        val calls = mutableListOf<String>()
+        val factory: (Int) -> Puzzle = { day ->
+            calls.add("load:$day")
+            object : Puzzle {
+                override val part1 = object : PuzzlePart<List<String>> {
+                    override fun parse(input: String): List<String> {
+                        calls.add("parse:$input")
+                        return input.split(',')
+                    }
+                    override fun solve(data: List<String>): Any {
+                        calls.add("solve")
+                        return data
+                    }
+                }
+                override val part2 = object : PuzzlePart<Int> {
+                    override fun parse(input: String): Int = input.length
+                    override fun solve(data: Int): Any = data * 2
+                }
+            }
+        }
+        val input = "  a,b\n\n"
+        assertEquals(listOf("  a", "b\n\n"), runDay(3, 1, input, factory))
+        assertEquals(listOf("load:3", "parse:$input", "solve"), calls)
+        assertEquals(input.length * 2, runDay(3, 2, input, factory))
+    }
+
+    @Test
+    fun `inline runner rejects invalid arguments before loading`() {
+        val factory: (Int) -> Puzzle = { error("Must not load a puzzle") }
+        assertFailsWith<IllegalArgumentException> { runDay(0, 1, "toy", factory) }
+        assertFailsWith<IllegalArgumentException> { runDay(1, 3, "toy", factory) }
+    }
+
+    @Test
+    fun `inline runner propagates parser and solver failures`() {
+        val factory: (Int) -> Puzzle = { object : TypedPuzzle<String, Int> {
+            override fun parse1(input: String): String = TODO("Synthetic parser")
+            override fun part1(data: String): Any = error("Must not solve")
+            override fun parse2(input: String): Int = input.length
+            override fun part2(data: Int): Any = error("Synthetic solver failure")
+        } }
+        assertFailsWith<NotImplementedError> { runDay(1, 1, "toy", factory) }
+        assertFailsWith<IllegalStateException> { runDay(1, 2, "toy", factory) }
+    }
+
+    @Test
     fun `runner propagates parsing and solving failures without skipping`() {
         day().resolve("input.txt").writeText("toy")
         val factory: (Int) -> Puzzle = { object : TypedPuzzle<String, Int> {

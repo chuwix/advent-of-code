@@ -25,9 +25,20 @@ fun runDay(
     require(day in 1..31) { "Day must be between 1 and 31" }
     require(part == 1 || part == 2) { "Part must be 1 or 2" }
     val text = readInput(day, filename ?: inputFilename(part, input), root)
+    return runDay(day, part, text, puzzle)
+}
+
+fun runDay(
+    day: Int,
+    part: Int,
+    input: String,
+    puzzle: (Int) -> Puzzle = ::loadPuzzle,
+): Any {
+    require(day in 1..31) { "Day must be between 1 and 31" }
+    require(part == 1 || part == 2) { "Part must be 1 or 2" }
     val instance = puzzle(day)
     val selected = if (part == 1) instance.part1 else instance.part2
-    return selected.run(text)
+    return selected.run(input)
 }
 
 fun main(args: Array<String>) {

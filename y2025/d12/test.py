@@ -1,7 +1,7 @@
 import os
 import unittest
 
-from y2025.d12.main import parse_inputs, get_path_count
+from d12.main import parse_inputs, get_path_count
 
 TESTDATA_FILENAME = os.path.join(os.path.dirname(__file__), 'input_test.txt')
 LIVE_FILENAME = os.path.join(os.path.dirname(__file__), 'input.txt')

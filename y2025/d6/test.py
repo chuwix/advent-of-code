@@ -1,7 +1,7 @@
 import os
 import unittest
 
-from y2025.d6.main import compute_totals_sum, parse_lists_and_ops, parse_lists_and_ops_columns
+from d6.main import compute_totals_sum, parse_lists_and_ops, parse_lists_and_ops_columns
 
 TESTDATA_FILENAME = os.path.join(os.path.dirname(__file__), 'input_test.txt')
 LIVE_FILENAME = os.path.join(os.path.dirname(__file__), 'input.txt')

@@ -1,7 +1,7 @@
 import os
 import unittest
 
-from y2025.d11.main import parse_inputs, get_path_count
+from d11.main import parse_inputs, get_path_count
 
 TESTDATA_FILENAME = os.path.join(os.path.dirname(__file__), 'input_test.txt')
 TESTDATA_P2_FILENAME = os.path.join(os.path.dirname(__file__), 'input_test_p2.txt')

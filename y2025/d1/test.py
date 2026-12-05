@@ -1,7 +1,7 @@
 import os
 import unittest
 
-from y2025.d1.main import solve_part_one, solve_part_two, get_commands
+from d1.main import solve_part_one, solve_part_two, get_commands
 
 TESTDATA_FILENAME = os.path.join(os.path.dirname(__file__), 'input_test.txt')
 

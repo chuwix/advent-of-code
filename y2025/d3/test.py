@@ -2,7 +2,7 @@ import os
 import pathlib
 import unittest
 
-from y2025.d3.main import solve, get_lines
+from d3.main import solve, get_lines
 
 TESTDATA_FILENAME = pathlib.Path(os.path.join(os.path.dirname(__file__), 'input_test.txt'))
 

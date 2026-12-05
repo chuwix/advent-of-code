@@ -1,7 +1,7 @@
 import os
 import unittest
 
-from y2025.d7.main import compute_splits, parse_inputs, compute_paths
+from d7.main import compute_splits, parse_inputs, compute_paths
 
 TESTDATA_FILENAME = os.path.join(os.path.dirname(__file__), 'input_test.txt')
 LIVE_FILENAME = os.path.join(os.path.dirname(__file__), 'input.txt')

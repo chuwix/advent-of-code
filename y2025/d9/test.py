@@ -1,7 +1,7 @@
 import os
 import unittest
 
-from y2025.d9.main import get_largest_square, parse_inputs, get_largest_square_connected
+from d9.main import get_largest_square, parse_inputs, get_largest_square_connected
 
 TESTDATA_FILENAME = os.path.join(os.path.dirname(__file__), 'input_test.txt')
 LIVE_FILENAME = os.path.join(os.path.dirname(__file__), 'input.txt')

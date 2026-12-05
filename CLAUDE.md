@@ -6,35 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is an Advent of Code solution repository for 2025, written in Python 3.13+. Solutions are organized by day in the `y2025/` directory, with shared utilities in the `tools/` package.
+The 2025 Python project lives in `y2025/`, with shared utilities in `y2025/tools/`. These notes apply to that project only.
 
 ## Commands
 
-### Running Solutions
-```bash
-# Run a specific day's solution
-python -m y2025.d1.main
-
-# Run tests for a specific day
-python -m unittest y2025.d1.test
-
-# Run all tests in a day's directory
-python -m unittest discover -s y2025/d1 -p "test.py"
-```
-
-### Type Checking
-```bash
-mypy y2025/d1/main.py
-```
-
-### Dependency Management
-```bash
-# Install dependencies using Poetry
-poetry install
-
-# Add a new dependency
-poetry add <package-name>
-```
+See [the 2025 README](y2025/README.md) for setup, tests, and type checking.
 
 ## Architecture
 

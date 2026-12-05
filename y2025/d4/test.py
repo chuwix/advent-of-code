@@ -2,7 +2,7 @@ import os
 import pathlib
 import unittest
 
-from y2025.d4.main import solve_part_one, get_lines, solve_part_two
+from d4.main import solve_part_one, get_lines, solve_part_two
 
 TESTDATA_FILENAME = pathlib.Path(os.path.join(os.path.dirname(__file__), 'input_test.txt'))
 

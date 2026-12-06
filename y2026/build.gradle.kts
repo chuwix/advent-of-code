@@ -17,7 +17,7 @@ kotlin {
     jvmToolchain(26)
     sourceSets.named("test") {
         kotlin.setSrcDirs(listOf(projectDir))
-        kotlin.include("framework/**/*.kt", "d*/**/*.kt")
+        kotlin.include("framework/**/*.kt", "lib/**/*.kt", "d*/**/*.kt")
     }
 }
 

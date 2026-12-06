@@ -22,6 +22,8 @@ d01/
 └── task.html
 ```
 
+Put reusable Kotlin helpers and their tests in `lib/`, under the `aoc.lib` package. Gradle compiles them alongside the day sources, so a day can import a helper directly (for example, `import aoc.lib.cartesianProduct`). Keep runner and scaffolding code in `framework/` and puzzle-specific logic in its day directory.
+
 `readInput(day, filename)` reads a fixture relative to that day; its default filename is `input.txt`. There is no case manifest or required test superclass. Missing fixtures, incorrect expectations, and unimplemented code fail enabled tests. Only explicitly disabled templates are skipped; no puzzle exceptions are converted into skips.
 
 `runDay(day, part, input, filename = null)` requires an explicit input kind and derives its fixture from that kind and the part:

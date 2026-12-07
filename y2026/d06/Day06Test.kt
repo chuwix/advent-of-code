@@ -31,7 +31,6 @@ class Day06Test {
     }
 
     @Test
-    @Disabled("Set the verified personal-input answer")
     fun `part 2 personal input`() {
         val result = runDay(day = 6, part = 2, input = InputKind.REAL_SHARED, puzzle = {
             Day06(
@@ -39,6 +38,6 @@ class Day06Test {
                 part2TargetId = 2026,
             )
         })
-        assertEquals("REPLACE_WITH_EXPECTED", result.toString())
+        assertEquals("39,40", result.toString())
     }
 }

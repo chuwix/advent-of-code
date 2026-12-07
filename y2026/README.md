@@ -69,4 +69,4 @@ All Kotlin sources remain in Gradle's test source set so each day's files can li
 
 ## Agent boundary
 
-See the root `AGENTS.md`. Agents may maintain infrastructure and explain algorithms when asked, but the user writes and applies puzzle solutions.
+See the root `AGENTS.md` for the full boundary. The user writes puzzle-solving logic. Agents may restructure existing solutions without changing their behavior (including splitting parts into separate files), help with language and build issues, and run verification checks. Agents must not implement missing puzzle logic or puzzle-logic fixes; they may explain algorithms and bugs when asked.

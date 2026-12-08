@@ -60,6 +60,8 @@ Export an offline dashboard with both parts of Days 3 and 6, then open the print
 
 ```sh
 ./gradlew visualize
+# Export and open in the default browser (including from an IDE Gradle run configuration):
+./gradlew visualize -Popen
 # Personal inputs are opt-in:
 ./gradlew visualize -Pkind=REAL_SHARED
 ```
@@ -69,6 +71,10 @@ example fixture. Output is under `build/visualizer/dashboard-example/` (or
 `dashboard-real_shared/`). Input kinds have separate dashboards so example exports
 do not link to old personal recordings. No web server or frontend dependencies are required.
 Use the day filter and part links to open a replay, and **All visualizations** to return.
+Add `-Popen` to launch the exported page in your default browser after export.
+Without it, no browser is launched. If launching is unavailable, the task prints a
+warning and a `file:///` URL you can open manually. In the IDE, select the `y2026`
+Gradle project and enter `visualize -Popen` as the tasks and arguments.
 
 Day 3 shows recorded candidate corners, rejected and accepted squares, and rotation
 steps for Part 2. A missing corner is marked in pink; accepted squares remain outlined
@@ -86,6 +92,8 @@ Export a recording of the existing solver and open the printed `index.html` path
 ./gradlew visualizeDay06 -Ppart=2 -Pkind=EXAMPLE
 # Use the recorded personal-input configuration:
 ./gradlew visualizeDay06 -Ppart=2 -Pkind=REAL_SHARED
+# Open this replay automatically:
+./gradlew visualizeDay06 -Ppart=2 -Pkind=REAL_SHARED -Popen
 ```
 
 Run these commands from `y2026/` (or this worktree's `y2026/`). Output is under

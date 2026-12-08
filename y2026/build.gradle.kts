@@ -70,7 +70,7 @@ tasks.register<JavaExec>("visualizeDay06") {
     classpath = sourceSets.test.get().runtimeClasspath
     mainClass = "y2026.d06.VisualizeDay06Kt"
     args(projectDir.absolutePath, providers.gradleProperty("part").orElse("").get(),
-        providers.gradleProperty("kind").orElse("").get())
+        providers.gradleProperty("kind").orElse("").get(), providers.gradleProperty("open").isPresent.toString())
 }
 
 tasks.register<JavaExec>("visualize") {
@@ -79,5 +79,6 @@ tasks.register<JavaExec>("visualize") {
     dependsOn(tasks.testClasses)
     classpath = sourceSets.test.get().runtimeClasspath
     mainClass = "aoc.VisualizeKt"
-    args(projectDir.absolutePath, providers.gradleProperty("kind").orElse("EXAMPLE").get())
+    args(projectDir.absolutePath, providers.gradleProperty("kind").orElse("EXAMPLE").get(),
+        providers.gradleProperty("open").isPresent.toString())
 }

@@ -9,6 +9,19 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 class VisualizeTest {
+    @Test
+    fun `browser opening is opt in and launch failures preserve the exported URL`() {
+        val page = Path.of("folder with spaces", "index.html")
+        val messages = mutableListOf<String>()
+        var opened: java.net.URI? = null
+        showVisualization(page, false, { error("Must not launch") }, messages::add)
+        showVisualization(page, true, { opened = it }, messages::add)
+        assertEquals(page.toAbsolutePath().toUri(), opened)
+        assertTrue(messages.first().contains("folder%20with%20spaces"))
+        showVisualization(page, true, { throw UnsupportedOperationException("Synthetic headless environment") }, messages::add)
+        assertTrue(messages.last().contains("Open the URL above manually"))
+    }
+
     @TempDir
     lateinit var root: Path
 

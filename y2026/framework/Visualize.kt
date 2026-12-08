@@ -2,6 +2,8 @@ package aoc
 
 import java.nio.file.Files
 import java.nio.file.Path
+import java.awt.Desktop
+import java.net.URI
 import y2026.d03.Day03
 import y2026.d06.Day06
 
@@ -51,6 +53,24 @@ fun exportDashboard(root: Path, kind: InputKind, catalogEntries: List<Visualizat
 }
 
 fun main(args: Array<String>) {
-    require(args.size == 2) { "Expected project directory and input kind" }
-    println("Open ${exportDashboard(Path.of(args[0]), InputKind.valueOf(args[1]))}")
+    require(args.size in 2..3) { "Expected project directory, input kind, and optional browser flag" }
+    showVisualization(exportDashboard(Path.of(args[0]), InputKind.valueOf(args[1])), args.getOrNull(2) == "true")
+}
+
+fun showVisualization(page: Path, open: Boolean, browse: (URI) -> Unit = ::browseVisualization, report: (String) -> Unit = ::println) {
+    val uri = page.toAbsolutePath().toUri()
+    report("Open $uri")
+    if (!open) return
+    try {
+        browse(uri)
+    } catch (error: Exception) {
+        report("Could not launch the browser: ${error.message}. Open the URL above manually.")
+    }
+}
+
+private fun browseVisualization(uri: URI) {
+    check(Desktop.isDesktopSupported()) { "Desktop browsing is unavailable" }
+    val desktop = Desktop.getDesktop()
+    check(desktop.isSupported(Desktop.Action.BROWSE)) { "Desktop browsing is unavailable" }
+    desktop.browse(uri)
 }

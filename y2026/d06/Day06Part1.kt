@@ -1,9 +1,10 @@
 package y2026.d06
 
 import aoc.PuzzlePart
+import aoc.TraceSink
 import java.util.*
 
-internal class Day06Part1 : PuzzlePart<Map<Int, Node>> {
+internal class Day06Part1(private val trace: TraceSink = TraceSink.NONE) : PuzzlePart<Map<Int, Node>> {
     override fun parse(input: String): Map<Int, Node> {
         val nodes = input
             .trim()
@@ -32,12 +33,14 @@ internal class Day06Part1 : PuzzlePart<Map<Int, Node>> {
     }
 
     override fun solve(data: Map<Int, Node>): Any {
+        trace.emit("graph") { mapOf("part" to 1, "nodes" to data.traceNodes()) }
         val byScore = data.values.toSortedSet(compareBy<Node> { it.neighbours.size }.thenBy { it.id })
 
         while (byScore.size > 1) {
             removeMinimal(data, byScore)
         }
 
+        trace.emit("winner") { mapOf("id" to byScore.last().id) }
         return byScore.last().id
     }
 
@@ -52,6 +55,12 @@ internal class Day06Part1 : PuzzlePart<Map<Int, Node>> {
                     scores.add(neighbour)
                 }
             }
+        }
+        trace.emit("removed") {
+            mapOf(
+                "ids" to minNodes.map { it.id },
+                "degrees" to scores.map { mapOf("id" to it.id, "degree" to it.neighbours.size) },
+            )
         }
     }
 }

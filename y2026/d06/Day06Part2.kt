@@ -1,6 +1,7 @@
 package y2026.d06
 
 import aoc.PuzzlePart
+import aoc.TraceSink
 import aoc.lib.Orientation
 import aoc.lib.bfsShortestPath
 
@@ -8,10 +9,15 @@ internal class Day06Part2(
     private val part1: PuzzlePart<Map<Int, Node>>,
     private val part2Anchors: Map<Int, Pair<Int, Int>>,
     private val part2TargetId: Int,
+    private val trace: TraceSink = TraceSink.NONE,
 ) : PuzzlePart<Map<Int, Node>> {
     override fun parse(input: String): Map<Int, Node> = part1.parse(input)
 
     override fun solve(data: Map<Int, Node>): Any {
+        trace.emit("graph") {
+            mapOf("part" to 2, "nodes" to data.traceNodes(), "target" to part2TargetId,
+                "anchors" to part2Anchors.map { (id, point) -> mapOf("id" to id, "x" to point.first, "y" to point.second) })
+        }
         val grid = mapToGrid(data)
         val orientFunc = Orientation.getTransformFor(grid)
 
@@ -21,10 +27,19 @@ internal class Day06Part2(
 
         for (orientation in Orientation.entries) {
             val orientedAnchors = localAnchors.map { orientFunc(it, orientation) }
+            trace.emit("orientation") {
+                mapOf("name" to orientation.name, "positions" to grid.tracePositions().map {
+                    val point = orientFunc(it.getValue("x") to it.getValue("y"), orientation)
+                    mapOf("id" to it.getValue("id"), "x" to point.first, "y" to point.second)
+                })
+            }
 
             val offset = getMatchingOffset(orientedAnchors, anchors)
             if (offset != null) {
                 val targetCoods = orientFunc(targetLocalCoods, orientation) + offset
+                trace.emit("matched") {
+                    mapOf("target" to part2TargetId, "x" to targetCoods.first, "y" to targetCoods.second)
+                }
                 return "${targetCoods.first},${targetCoods.second}"
             }
         }
@@ -44,6 +59,7 @@ internal class Day06Part2(
 
     private fun getMatchingOffset(localAnchors: List<Pair<Int, Int>>, anchors: List<Pair<Int, Int>>): Pair<Int, Int>? {
         val offset = anchors[0] - localAnchors[0]
+        trace.emit("alignment") { mapOf("x" to offset.first, "y" to offset.second) }
         if (localAnchors
                 .map { it + offset }
                 .zip(anchors)
@@ -67,6 +83,7 @@ internal class Day06Part2(
         var row = getFirstRow(nodes)
         while (row.isNotEmpty()) {
             grid.add(row)
+            trace.emit("row") { mapOf("positions" to grid.tracePositions(), "row" to grid.lastIndex) }
             visited.addAll(row.map { it.id })
             row = getNextRow(nodes, visited, row)
         }

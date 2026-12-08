@@ -62,3 +62,13 @@ tasks.register<JavaExec>("runDay") {
         providers.gradleProperty("input").orElse("").get(),
     )
 }
+
+tasks.register<JavaExec>("visualizeDay06") {
+    group = "advent of code"
+    description = "Export an offline replay (-Ppart=1|2 -Pkind=EXAMPLE|REAL_SHARED)."
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "y2026.d06.VisualizeDay06Kt"
+    args(projectDir.absolutePath, providers.gradleProperty("part").orElse("").get(),
+        providers.gradleProperty("kind").orElse("").get())
+}

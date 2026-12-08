@@ -53,6 +53,40 @@ Use the runner, not a test with an unknown expectation:
 
 The `runDay` function returns the answer without printing, asserting, or submitting it. The CLI prints the returned answer and elapsed time (including loading and parsing). It resolves the scaffolded `y2026.dNN.DayNN` class, so no solution registry needs maintaining. Failures propagate normally. After you independently verify an answer, record it in the corresponding test and enable that test as a regression check.
 
+## Day 6 visual replay
+
+Export a recording of the existing solver and open the printed `index.html` path in a browser:
+
+```sh
+./gradlew visualizeDay06 -Ppart=1 -Pkind=EXAMPLE
+./gradlew visualizeDay06 -Ppart=2 -Pkind=EXAMPLE
+# Use the recorded personal-input configuration:
+./gradlew visualizeDay06 -Ppart=2 -Pkind=REAL_SHARED
+```
+
+Run these commands from `y2026/` (or this worktree's `y2026/`). Output is under
+`build/visualizer/`, works offline, and needs no web server or frontend dependencies.
+The input kind is required. Example kinds use the task's example anchors and target;
+real kinds use `Day06`'s personal configuration. Normal tests and runs do not record.
+
+The player supports play/pause, restart, forward/back steps, seeking, speed, node labels,
+drag-to-pan and scroll-to-zoom. Part 1 keeps a stable graph layout and displays degrees
+and removal batches. Part 2 shows row assembly, orientation attempts, anchor positions
+(outlined squares), attempted translations, and the matched target. A fit view includes
+all recorded positions so the camera does not jump between frames. Use Fit view to
+zoom into the current frame.
+
+Recording captures copied values at observation points without changing the algorithm.
+Playback restores periodic state checkpoints and replays events, never the solver.
+Generated recordings contain graph data from the selected input; share them deliberately.
+Recorder tests run with `./gradlew test`; synthetic playback tests run with
+`node --test framework/visualizer/timeline.test.cjs` from `y2026/`.
+For a real-browser control smoke test after exporting, run
+`node framework/visualizer/browser-smoke.cjs build/visualizer/day06-part2-example /path/to/chrome /path/to/temporary-profile`.
+This uses a deterministic animation clock and checks playback, pause, step, restart,
+and seek controls in headless Chrome. The profile must be a disposable test profile,
+not your normal browser profile. A screenshot is saved beside the exported page.
+
 ## Privacy and portability
 
 Task HTML, inputs, examples, and fixtures are intentionally tracked for reproducibility. Existing 2025 files are unchanged. Framework tests use synthetic inputs and injectable implementations, without contacting AoC or calculating puzzle answers.

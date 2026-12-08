@@ -53,7 +53,31 @@ Use the runner, not a test with an unknown expectation:
 
 The `runDay` function returns the answer without printing, asserting, or submitting it. The CLI prints the returned answer and elapsed time (including loading and parsing). It resolves the scaffolded `y2026.dNN.DayNN` class, so no solution registry needs maintaining. Failures propagate normally. After you independently verify an answer, record it in the corresponding test and enable that test as a regression check.
 
-## Day 6 visual replay
+## Visualization dashboard
+
+Export an offline dashboard with both parts of Days 3 and 6, then open the printed
+`index.html` in a browser:
+
+```sh
+./gradlew visualize
+# Personal inputs are opt-in:
+./gradlew visualize -Pkind=REAL_SHARED
+```
+
+Run from `y2026/`. The default is `EXAMPLE`; each replay uses its part's canonical
+example fixture. Output is under `build/visualizer/dashboard-example/` (or
+`dashboard-real_shared/`). Input kinds have separate dashboards so example exports
+do not link to old personal recordings. No web server or frontend dependencies are required.
+Use the day filter and part links to open a replay, and **All visualizations** to return.
+
+Day 3 shows recorded candidate corners, rejected and accepted squares, and rotation
+steps for Part 2. A missing corner is marked in pink; accepted squares remain outlined
+in purple. Corner occupancy is displayed for the whole candidate, not as a sequence
+of individual short-circuited checks. The player does not determine whether a square matches.
+Large personal traces record every candidate checked by the solver and can consume
+substantial memory; start with examples.
+
+### Standalone Day 6 export
 
 Export a recording of the existing solver and open the printed `index.html` path in a browser:
 
@@ -66,7 +90,7 @@ Export a recording of the existing solver and open the printed `index.html` path
 
 Run these commands from `y2026/` (or this worktree's `y2026/`). Output is under
 `build/visualizer/`, works offline, and needs no web server or frontend dependencies.
-The input kind is required. Example kinds use the task's example anchors and target;
+For this standalone command the input kind is required. Example kinds use the task's example anchors and target;
 real kinds use `Day06`'s personal configuration. Normal tests and runs do not record.
 
 The player supports play/pause, restart, forward/back steps, seeking, speed, node labels,
@@ -78,7 +102,7 @@ zoom into the current frame.
 
 Recording captures copied values at observation points without changing the algorithm.
 Playback restores periodic state checkpoints and replays events, never the solver.
-Generated recordings contain graph data from the selected input; share them deliberately.
+Generated recordings contain selected-input data; share them deliberately.
 Recorder tests run with `./gradlew test`; synthetic playback tests run with
 `node --test framework/visualizer/timeline.test.cjs` from `y2026/`.
 For a real-browser control smoke test after exporting, run
@@ -86,6 +110,19 @@ For a real-browser control smoke test after exporting, run
 This uses a deterministic animation clock and checks playback, pause, step, restart,
 and seek controls in headless Chrome. The profile must be a disposable test profile,
 not your normal browser profile. A screenshot is saved beside the exported page.
+The same smoke runner accepts a dashboard export directory or any of its replay
+subdirectories. Dashboard checks cover day filtering and part links; replay checks
+cover controls, labels, pan/zoom and the dashboard back link when present.
+
+### Adding a visualization
+
+Register the day and its recorder-aware puzzle factory in `framework/Visualize.kt`.
+Record copied-value observations through the optional `TraceSink`, leaving solver
+decisions unchanged. Add event application in `framework/visualizer/timeline.js`
+and register a renderer keyed by the initial event type in `window.Renderers`.
+Renderers provide drawing, bounds, descriptions, detail values and legend labels;
+`player.js` owns shared playback and camera controls. Include the new renderer asset
+in `exportReplay` and `index.html`, then add recorder, replay and browser checks.
 
 ## Privacy and portability
 

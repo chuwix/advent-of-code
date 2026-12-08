@@ -3,12 +3,19 @@
   const copy = value => JSON.parse(JSON.stringify(value));
   function initial() {
     return { nodes: [], removed: [], degrees: {}, positions: [], anchors: [], part: 1,
-      orientation: "", offset: [0, 0], highlight: [], winner: null, target: null, matched: false };
+      orientation: "", offset: [0, 0], highlight: [], winner: null, target: null, matched: false,
+      cells: [], candidate: null, accepted: [], checked: 0, total: null };
   }
   function apply(state, event) {
     const d = copy(event.data);
     switch (event.type) {
       case "graph": Object.assign(state, initial(), d); break;
+      case "grid": Object.assign(state, initial(), d); break;
+      case "candidate":
+        state.candidate = d; state.checked++;
+        if (d.accepted) state.accepted.push(d);
+        break;
+      case "complete": state.total = d.total; state.candidate = null; break;
       case "removed":
         state.removed.push(...d.ids); state.highlight = d.ids;
         d.degrees.forEach(n => { state.degrees[n.id] = n.degree; }); break;

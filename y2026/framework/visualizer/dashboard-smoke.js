@@ -6,7 +6,14 @@
     const links = [...document.querySelectorAll('.day-card a')];
     check(links.length === 4, 'Expected both parts of each day');
     for (const day of CATALOG.days) for (const part of day.parts) {
-      check(links.some(a => a.getAttribute('href') === part.href), 'Missing replay link');
+      const select = document.querySelector(`select[aria-label="Day ${day.day}, part ${part.part} input"]`);
+      const link = document.querySelector(`a[aria-label="Day ${day.day}, part ${part.part}"]`);
+      check(select.options.length === part.inputs.length, 'Missing input choice');
+      for (const input of part.inputs) {
+        select.value = input.href; select.dispatchEvent(new Event('change'));
+        check(link.getAttribute('href') === input.href, 'Input selection did not update replay');
+      }
+      select.selectedIndex = 0; select.dispatchEvent(new Event('change'));
     }
     const filter = document.getElementById('day-filter');
     for (const day of CATALOG.days) {

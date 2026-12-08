@@ -17,7 +17,7 @@ class TraceRecorder : TraceSink {
         events.add(mapOf("type" to type, "data" to snapshot(payload())))
     }
 
-    fun toJson(title: String): String = json(mapOf("version" to 1, "title" to title, "events" to events))
+    fun toJson(title: String): String = traceJson(mapOf("version" to 1, "title" to title, "events" to events))
 
     private fun snapshot(value: Any?): Any? = when (value) {
         null, is String, is Boolean, is Int, is Long -> value
@@ -29,7 +29,9 @@ class TraceRecorder : TraceSink {
         else -> error("Unsupported trace value: ${value::class.simpleName}")
     }
 
-    private fun json(value: Any?): String = when (value) {
+}
+
+internal fun traceJson(value: Any?): String = when (value) {
         null -> "null"
         is String -> buildString {
             append('"')
@@ -44,8 +46,7 @@ class TraceRecorder : TraceSink {
             }
             append('"')
         }
-        is Map<*, *> -> value.entries.joinToString(",", "{", "}") { (key, item) -> "${json(key)}:${json(item)}" }
-        is Iterable<*> -> value.joinToString(",", "[", "]", transform = ::json)
+        is Map<*, *> -> value.entries.joinToString(",", "{", "}") { (key, item) -> "${traceJson(key)}:${traceJson(item)}" }
+        is Iterable<*> -> value.joinToString(",", "[", "]", transform = ::traceJson)
         else -> value.toString()
     }
-}

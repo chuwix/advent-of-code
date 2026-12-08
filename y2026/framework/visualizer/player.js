@@ -6,6 +6,7 @@
   const renderer = Renderers[trace.events[0]?.type](trace);
   document.body.dataset.renderer = trace.events[0].type;
   const timeline = new Replay.Timeline(trace.events);
+  trace.events = timeline.events;
   const canvas = $("scene"), ctx = canvas.getContext("2d");
   let index = 0, state = timeline.seek(0), playing = false, last = null, elapsed = 0;
   let camera = { x: 0, y: 0, scale: 1 }, drag = null, needsFit = true;
@@ -40,7 +41,7 @@
     index = Math.max(0, Math.min(trace.events.length, next)); state = timeline.seek(index);
     $("seek").value = index; $("counter").textContent = `${index} / ${trace.events.length}`;
     const event = trace.events[index - 1];
-    $("status").textContent = event ? `${event.type}: ${renderer.describe(event)}` : "Ready. Press Play to replay the recording.";
+    $("status").textContent = event ? `${Array.isArray(event) ? "candidate" : event.type}: ${renderer.describe(event)}` : "Ready. Press Play to replay the recording.";
     renderer.details(state).forEach((text, i) => { $("detail" + i).textContent = text; });
     $("back").disabled = index === 0; $("next").disabled = index === trace.events.length;
     draw();

@@ -1,0 +1,53 @@
+package aoc
+
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+
+class VisualizeTest {
+    @TempDir
+    lateinit var root: Path
+
+    @Test
+    fun `dashboard exports registered parts with isolated input kinds and relative navigation`() {
+        val assets = root.resolve("framework/visualizer")
+        Files.createDirectories(assets)
+        for (name in listOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "style.css", "dashboard.html", "dashboard.js")) {
+            Files.writeString(assets.resolve(name), "synthetic asset: $name")
+        }
+        val fixtures = root.resolve("d31")
+        Files.createDirectories(fixtures)
+        Files.writeString(fixtures.resolve("input_test.txt"), "synthetic example")
+        Files.writeString(fixtures.resolve("input_test_p2.txt"), "synthetic second example")
+        Files.writeString(fixtures.resolve("input.txt"), "synthetic personal")
+        val runs = mutableListOf<String>()
+        val registration = Visualization(31, "Synthetic", "Export plumbing") { _, trace ->
+            val part = object : PuzzlePart<String> {
+                override fun parse(input: String) = input
+                override fun solve(data: String): Any {
+                    runs.add(data)
+                    trace.emit("grid") { mapOf("cells" to listOf(listOf(true))) }
+                    return "unused"
+                }
+            }
+            object : Puzzle { override val part1 = part; override val part2 = part }
+        }
+        val example = exportDashboard(root, InputKind.EXAMPLE, listOf(registration)).parent
+        assertEquals(listOf("synthetic example", "synthetic second example"), runs)
+        val catalog = Files.readString(example.resolve("catalog.js"))
+        for (part in 1..2) {
+            val directory = "day31-part$part"
+            assertTrue(catalog.contains("$directory/index.html"))
+            assertTrue(Files.isRegularFile(example.resolve("$directory/grid-renderer.js")))
+            assertTrue(Files.readString(example.resolve("$directory/trace.js")).contains("../index.html"))
+        }
+        val real = exportDashboard(root, InputKind.REAL_SHARED, listOf(registration)).parent
+        assertFalse(real == example)
+        assertEquals(listOf("synthetic personal", "synthetic personal"), runs.takeLast(2))
+        assertFalse(Files.readString(example.resolve("catalog.js")).contains("REAL_SHARED"))
+    }
+}

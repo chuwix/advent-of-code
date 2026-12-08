@@ -5,7 +5,8 @@ const { spawnSync } = require('node:child_process');
 
 const [directory, chrome, profile] = process.argv.slice(2);
 if (!directory || !chrome || !profile) throw new Error('Usage: node browser-smoke.cjs <export-directory> <chrome-binary> <temporary-profile>');
-fs.copyFileSync(path.join(__dirname, 'browser-smoke.js'), path.join(directory, 'browser-smoke.js'));
+const script = fs.existsSync(path.join(directory, 'catalog.js')) ? 'dashboard-smoke.js' : 'browser-smoke.js';
+fs.copyFileSync(path.join(__dirname, script), path.join(directory, 'browser-smoke.js'));
 const html = fs.readFileSync(path.join(directory, 'index.html'), 'utf8')
   .replace('<script src="player.js">', '<script>window.requestAnimationFrame = callback => { window.replayFrame = callback; return 1; };</script><script src="player.js">')
   .replace('</body>', '<script src="browser-smoke.js"></script></body>');

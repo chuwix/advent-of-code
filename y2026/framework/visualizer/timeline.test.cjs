@@ -38,3 +38,23 @@ test('invalid indices and checkpoint intervals are rejected', () => {
   for (const index of [-1, 9, 1.5, NaN]) assert.throws(() => timeline.seek(index));
   assert.throws(() => new Timeline(events, 0));
 });
+
+test('grid replay preserves recorded corners and outcomes across checkpoints', () => {
+  const corners = [{ x: 2, y: 3, occupied: true }, { x: 6, y: 4, occupied: false }];
+  const gridEvents = [
+    { type: 'grid', data: { part: 2, cells: [[true, false]] } },
+    ...Array.from({ length: 70 }, (_, i) => ({ type: 'candidate', data: { size: 9, rotation: i, corners, accepted: i % 3 === 0 } })),
+    { type: 'complete', data: { total: 24 } },
+  ];
+  const timeline = new Timeline(gridEvents);
+  for (let end = gridEvents.length; end >= 0; end--) {
+    const expected = initial(); gridEvents.slice(0, end).forEach(e => apply(expected, e));
+    assert.deepEqual(timeline.seek(end), expected);
+  }
+  const frame = timeline.seek(33);
+  frame.cells[0][0] = false; frame.accepted[0].corners[0].x = 999;
+  assert.equal(timeline.seek(33).cells[0][0], true);
+  assert.equal(timeline.seek(33).accepted[0].corners[0].x, 2);
+  assert.equal(timeline.seek(72).total, 24);
+  assert.equal(timeline.seek(72).candidate, null);
+});

@@ -8,7 +8,10 @@
     $("back").click(); check($("seek").value === "1", "Step backward failed");
     $("seek").value = $("seek").max;
     $("seek").dispatchEvent(new Event("input"));
-    check(/^(matched|winner):/.test($("status").textContent), "Final state not reachable");
+    check(/^(matched|winner|complete):/.test($("status").textContent), "Final state not reachable");
+    if (window.REPLAY_NAV) {
+      check(!$("dashboard").hidden && $("dashboard").getAttribute("href") === "../index.html", "Dashboard navigation missing");
+    }
     $("restart").click(); check($("seek").value === "0", "Restart failed");
     $("speed").value = "30"; $("play").click();
     check($("play").textContent === "Pause", "Play did not start");
@@ -22,6 +25,10 @@
     $("seek").value = $("seek").max; $("seek").dispatchEvent(new Event("input"));
     $("fit").click();
     const canvas = $("scene");
+    const withLabels = canvas.toDataURL();
+    $("labels").checked = false; $("labels").dispatchEvent(new Event("change"));
+    check(canvas.toDataURL() !== withLabels, "Label toggle did not redraw");
+    $("labels").checked = true; $("labels").dispatchEvent(new Event("change"));
     const beforeZoom = canvas.toDataURL();
     canvas.dispatchEvent(new WheelEvent("wheel", { deltaY: -200, clientX: 400, clientY: 400, cancelable: true }));
     check(canvas.toDataURL() !== beforeZoom, "Zoom did not redraw");

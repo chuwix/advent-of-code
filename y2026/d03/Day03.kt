@@ -2,9 +2,10 @@ package y2026.d03
 
 import aoc.Puzzle
 import aoc.PuzzlePart
+import aoc.TraceSink
 import kotlin.math.min
 
-class Day03 : Puzzle {
+class Day03(private val trace: TraceSink = TraceSink.NONE) : Puzzle {
     override val part1 = object : PuzzlePart<Array<BooleanArray>> {
         override fun parse(input: String): Array<BooleanArray> =
             input
@@ -21,9 +22,11 @@ class Day03 : Puzzle {
 
 
         override fun solve(data: Array<BooleanArray>): Any {
+            recordGrid(data, 1)
             return data
                 .positions()
                 .sumOf { countSquares(data, it) }
+                .also { result -> trace.emit("complete") { mapOf("total" to result) } }
         }
 
 
@@ -33,9 +36,11 @@ class Day03 : Puzzle {
         override fun parse(input: String): Array<BooleanArray> = part1.parse(input)
 
         override fun solve(data: Array<BooleanArray>): Any {
+            recordGrid(data, 2)
             return data
                 .positions()
                 .sumOf { countSquares(data, it, rotations = true) }
+                .also { result -> trace.emit("complete") { mapOf("total" to result) } }
         }
     }
 
@@ -76,17 +81,38 @@ class Day03 : Puzzle {
     }
 
     private fun isSquare(data: Array<BooleanArray>, pos: Position, size: Int): Boolean {
-        return data[pos.l][pos.c]
+        return (data[pos.l][pos.c]
                 && data[pos.l][pos.c + size]
                 && data[pos.l + size][pos.c + size]
-                && data[pos.l + size][pos.c]
+                && data[pos.l + size][pos.c]).also { accepted ->
+            recordCandidate(data, pos, size, 0, accepted)
+        }
     }
 
     private fun isSquare(data: Array<BooleanArray>, pos: Position, size: Int, rotation: Int): Boolean {
-        return data[pos.l][pos.c + rotation]
+        return (data[pos.l][pos.c + rotation]
                 && data[pos.l + rotation][pos.c + size]
                 && data[pos.l + size][pos.c + size - rotation]
-                && data[pos.l + size - rotation][pos.c]
+                && data[pos.l + size - rotation][pos.c]).also { accepted ->
+            recordCandidate(data, pos, size, rotation, accepted)
+        }
+    }
+
+    private fun recordGrid(data: Array<BooleanArray>, part: Int) {
+        trace.emit("grid") { mapOf("part" to part, "cells" to data.map { it.toList() }) }
+    }
+
+    private fun recordCandidate(data: Array<BooleanArray>, pos: Position, size: Int, rotation: Int, accepted: Boolean) {
+        trace.emit("candidate") {
+            val corners = listOf(
+                pos.l to pos.c + rotation,
+                pos.l + rotation to pos.c + size,
+                pos.l + size to pos.c + size - rotation,
+                pos.l + size - rotation to pos.c,
+            )
+            mapOf("size" to size, "rotation" to rotation, "accepted" to accepted,
+                "corners" to corners.map { (y, x) -> mapOf("x" to x, "y" to y, "occupied" to data.getOrNull(y)?.getOrNull(x)) })
+        }
     }
 
 

@@ -11,8 +11,17 @@
     const description = document.createElement("p"); description.textContent = day.description;
     const links = document.createElement("nav"); links.setAttribute("aria-label", `Day ${day.day} parts`);
     for (const part of day.parts) {
-      const link = document.createElement("a"); link.href = part.href;
-      link.textContent = `Part ${part.part} →`; link.setAttribute("aria-label", `Day ${day.day}, part ${part.part}`); links.append(link);
+      const group = document.createElement("div"); group.className = "part-input";
+      const label = document.createElement("label"); label.textContent = `Part ${part.part} input`;
+      const select = document.createElement("select"); select.setAttribute("aria-label", `Day ${day.day}, part ${part.part} input`);
+      for (const input of part.inputs) {
+        const option = document.createElement("option"); option.value = input.href; option.textContent = input.name; select.append(option);
+      }
+      const link = document.createElement("a");
+      link.href = select.value;
+      select.onchange = () => { link.href = select.value; };
+      link.textContent = `Part ${part.part} →`; link.setAttribute("aria-label", `Day ${day.day}, part ${part.part}`);
+      label.append(select); group.append(label, link); links.append(group);
     }
     card.append(number, heading, description, links); days.append(card);
   }

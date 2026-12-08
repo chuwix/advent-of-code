@@ -14,6 +14,7 @@ window.Renderers.grid = function (trace) {
     legend: ["● Occupied", "● Candidate", "● Accepted", "● Missing corner"],
     details: state => [state.candidate?.size ?? "—", state.candidate?.rotation ?? "—", `${state.accepted.length} / ${state.checked}`],
     describe: event => {
+      if (Array.isArray(event)) return `size ${event[0]}, rotation ${event[1]}: ${event[2] ? "accepted" : "rejected"}`;
       const d = event.data;
       if (event.type === "grid") return `${d.cells.length} rows recorded`;
       if (event.type === "complete") return `${d.total} accepted squares recorded by solver`;

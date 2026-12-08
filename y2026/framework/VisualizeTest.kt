@@ -44,6 +44,11 @@ class VisualizeTest {
                 override fun solve(data: String): Any {
                     runs.add(data)
                     trace.emit("grid") { mapOf("cells" to listOf(listOf(true))) }
+                    for (x in 0..3) trace.emit("candidate") {
+                        mapOf("size" to 4, "rotation" to x, "accepted" to (x == 2), "corners" to
+                            (0..3).map { mapOf("x" to x + it, "y" to it, "occupied" to (it == 0)) })
+                    }
+                    trace.emit("complete") { mapOf("total" to 1) }
                     return "unused"
                 }
             }
@@ -53,14 +58,33 @@ class VisualizeTest {
         assertEquals(listOf("synthetic example", "synthetic second example"), runs)
         val catalog = Files.readString(example.resolve("catalog.js"))
         for (part in 1..2) {
-            val directory = "day31-part$part"
+            val directory = "day31-part$part-selected"
             assertTrue(catalog.contains("$directory/index.html"))
             assertTrue(Files.isRegularFile(example.resolve("$directory/grid-renderer.js")))
             assertTrue(Files.readString(example.resolve("$directory/trace.js")).contains("../index.html"))
+            val trace = Files.readString(example.resolve("$directory/trace.js"))
+            assertTrue(trace.contains("\"candidate-run\""))
+            assertTrue(trace.contains("\"BBRB\""))
         }
         val real = exportDashboard(root, InputKind.REAL_SHARED, listOf(registration)).parent
         assertFalse(real == example)
         assertEquals(listOf("synthetic personal", "synthetic personal"), runs.takeLast(2))
         assertFalse(Files.readString(example.resolve("catalog.js")).contains("REAL_SHARED"))
+        val all = exportDashboard(root, catalogEntries = listOf(registration)).parent
+        val allCatalog = Files.readString(all.resolve("catalog.js"))
+        assertTrue(allCatalog.contains("day31-part1-example/index.html"))
+        assertTrue(allCatalog.contains("day31-part2-personal/index.html"))
+        assertEquals(listOf("synthetic example", "synthetic personal", "synthetic second example", "synthetic personal"), runs.takeLast(4))
+    }
+
+    @Test
+    fun `registered selections cover every additional example and personal input per part`() {
+        val day3 = visualizations.single { it.day == 3 }
+        assertEquals(11, replayInputs(day3, 1).size)
+        assertEquals(9, replayInputs(day3, 2).size)
+        for (part in 1..2) {
+            assertEquals(2, replayInputs(visualizations.single { it.day == 6 }, part).size)
+            assertEquals(InputKind.REAL_SHARED, replayInputs(day3, part).last().kind)
+        }
     }
 }

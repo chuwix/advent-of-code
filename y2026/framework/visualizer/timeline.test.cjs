@@ -58,3 +58,44 @@ test('grid replay preserves recorded corners and outcomes across checkpoints', (
   assert.equal(timeline.seek(72).total, 24);
   assert.equal(timeline.seek(72).candidate, null);
 });
+
+test('compact candidate wire format has identical replay with bounded grid indexing', () => {
+  const original = [
+    { type: 'grid', data: { cells: [[true, false]], part: 2 } },
+    { type: 'candidate', data: { size: 5, rotation: 2, accepted: true, corners: [{ x: 8, y: 9, occupied: false }] } },
+    { type: 'candidate', data: { size: 7, rotation: 3, accepted: false, corners: [{ x: 10, y: 11, occupied: true }] } },
+    { type: 'complete', data: { total: 1 } },
+  ];
+  const compact = [original[0], [5, 2, true, 8, 9, false], [7, 3, false, 10, 11, true], original[3]];
+  const timeline = new Timeline(compact);
+  for (let i = 0; i <= compact.length; i++) {
+    const expected = initial(); original.slice(0, i).forEach(e => apply(expected, e));
+    assert.deepEqual(timeline.seek(i), expected);
+  }
+  assert.equal(timeline.acceptedIndices.length, 1);
+  assert.equal(timeline.checkpoints, undefined);
+});
+
+test('candidate runs preserve every event, mask and random seek without expansion', () => {
+  const grid = { type: 'grid', data: { cells: [[true]], part: 2 } };
+  const first = [4, 0, 0, 0, 4, 0, 4, 4, 0, 4];
+  const delta = [0, 1, 1, 0, 0, 1, -1, 0, 0, -1];
+  const masks = 'BP`A';
+  const run = { type: 'candidate-run', data: [first, delta, masks] };
+  const complete = { type: 'complete', data: { total: 1 } };
+  const expanded = [grid];
+  for (let i = 0; i < masks.length; i++) {
+    const v = first.map((n, j) => n + delta[j] * i), mask = masks.charCodeAt(i) - 65;
+    const event = [v[0], v[1], Boolean(mask & 16)];
+    for (let j = 0; j < 4; j++) event.push(v[2 + j * 2], v[3 + j * 2], Boolean(mask & (1 << j)));
+    expanded.push(event);
+  }
+  expanded.push(complete);
+  const timeline = new Timeline([grid, run, complete]);
+  assert.equal(timeline.events.length, expanded.length);
+  assert.equal(timeline.events.segments.length, 3);
+  for (const end of [6, 1, 4, 0, 5, 2, 3]) {
+    const expected = initial(); expanded.slice(0, end).forEach(e => apply(expected, e));
+    assert.deepEqual(timeline.seek(end), expected);
+  }
+});

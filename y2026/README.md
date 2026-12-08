@@ -62,15 +62,17 @@ Export an offline dashboard with both parts of Days 3 and 6, then open the print
 ./gradlew visualize
 # Export and open in the default browser (including from an IDE Gradle run configuration):
 ./gradlew visualize -Popen
-# Personal inputs are opt-in:
-./gradlew visualize -Pkind=REAL_SHARED
+# Optional: export only the canonical examples, without personal inputs:
+./gradlew visualize -Pkind=EXAMPLE
 ```
 
-Run from `y2026/`. The default is `EXAMPLE`; each replay uses its part's canonical
-example fixture. Output is under `build/visualizer/dashboard-example/` (or
-`dashboard-real_shared/`). Input kinds have separate dashboards so example exports
-do not link to old personal recordings. No web server or frontend dependencies are required.
-Use the day filter and part links to open a replay, and **All visualizations** to return.
+Run from `y2026/`. The default dashboard includes all examples and personal inputs
+for each part. Day 3 includes its canonical examples plus all 16 additional regression
+examples; Day 6 includes its canonical example for each part. Select an input independently
+under each part, then follow its link. Use **All visualizations** to return.
+Output is under `build/visualizer/dashboard/`. **This export contains personal-input data**;
+share it deliberately. Explicit `-Pkind=EXAMPLE` or `-Pkind=REAL_SHARED` exports a separate
+single-kind dashboard. No web server or frontend dependencies are required.
 Add `-Popen` to launch the exported page in your default browser after export.
 Without it, no browser is launched. If launching is unavailable, the task prints a
 warning and a `file:///` URL you can open manually. In the IDE, select the `y2026`
@@ -80,8 +82,10 @@ Day 3 shows recorded candidate corners, rejected and accepted squares, and rotat
 steps for Part 2. A missing corner is marked in pink; accepted squares remain outlined
 in purple. Corner occupancy is displayed for the whole candidate, not as a sequence
 of individual short-circuited checks. The player does not determine whether a square matches.
-Large personal traces record every candidate checked by the solver and can consume
-substantial memory; start with examples.
+Export streams observations to disk. Day 3 candidate runs store initial coordinates,
+coordinate deltas and occupancy/result masks, preserving every attempt without retaining
+millions of event maps. The browser indexes accepted attempts and seeks within these runs
+without expanding them. Personal traces can still be large (about 129 MB for Day 3 Part 2).
 
 ### Standalone Day 6 export
 
@@ -109,7 +113,8 @@ all recorded positions so the camera does not jump between frames. Use Fit view 
 zoom into the current frame.
 
 Recording captures copied values at observation points without changing the algorithm.
-Playback restores periodic state checkpoints and replays events, never the solver.
+Graph playback restores periodic state checkpoints; grid playback uses indexed candidate runs.
+Neither runs the solver.
 Generated recordings contain selected-input data; share them deliberately.
 Recorder tests run with `./gradlew test`; synthetic playback tests run with
 `node --test framework/visualizer/timeline.test.cjs` from `y2026/`.
@@ -125,6 +130,8 @@ cover controls, labels, pan/zoom and the dashboard back link when present.
 ### Adding a visualization
 
 Register the day and its recorder-aware puzzle factory in `framework/Visualize.kt`.
+Register additional examples with that day's `examples` provider. Day 3 tests and
+exports share `d03/Day03Examples.kt` so fixture text cannot drift between them.
 Record copied-value observations through the optional `TraceSink`, leaving solver
 decisions unchanged. Add event application in `framework/visualizer/timeline.js`
 and register a renderer keyed by the initial event type in `window.Renderers`.

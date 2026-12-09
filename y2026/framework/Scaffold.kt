@@ -13,8 +13,9 @@ fun scaffold(root: Path, day: Int): Path {
 
         import aoc.Puzzle
         import aoc.PuzzlePart
+        import aoc.TraceSink
 
-        class Day$number : Puzzle {
+        class Day$number(private val trace: TraceSink = TraceSink.NONE) : Puzzle {
             override val part1 = object : PuzzlePart<String> {
                 override fun parse(input: String): String = TODO("Parse part 1 input")
                 override fun solve(data: String): Any = TODO("Implement part 1")

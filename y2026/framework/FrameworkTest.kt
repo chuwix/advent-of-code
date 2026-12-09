@@ -7,6 +7,7 @@ import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -138,9 +139,12 @@ class FrameworkTest {
         val directory = scaffold(root, 3)
         val solution = directory.resolve("Day03.kt")
         val stub = solution.readText()
-        assertTrue(stub.contains("class Day03 : Puzzle"))
+        assertTrue(stub.contains("import aoc.TraceSink"))
+        assertTrue(stub.contains("class Day03(private val trace: TraceSink = TraceSink.NONE) : Puzzle"))
         assertEquals(2, Regex("object : PuzzlePart<String>").findAll(stub).count())
         assertTrue(stub.contains("override fun parse(input: String): String = TODO"))
+        assertEquals(4, Regex("TODO\\(").findAll(stub).count())
+        assertFalse(stub.contains("trace.emit"))
         solution.writeText("user work")
         assertFailsWith<java.nio.file.FileAlreadyExistsException> { scaffold(root, 3) }
         assertEquals("user work", solution.readText())
@@ -152,6 +156,58 @@ class FrameworkTest {
         assertFalse(tests.contains("DayChecks"))
         assertFalse(Files.exists(directory.resolve("cases.tsv")))
         assertFailsWith<IllegalArgumentException> { scaffold(root, 0) }
+    }
+
+    @Test
+    fun `tracer ready constructor supports reflective no argument loading and explicit injection`() {
+        val untraced = TraceReadyToyPuzzle::class.java.getDeclaredConstructor().newInstance()
+        assertSame(TraceSink.NONE, untraced.trace)
+        val events = mutableListOf<String>()
+        val sink = TraceSink { type, _ -> events.add(type) }
+        val traced = TraceReadyToyPuzzle(trace = sink)
+        assertSame(sink, traced.trace)
+        val factory: (Int) -> Puzzle = { traced }
+        assertEquals("toy", runDay(1, 1, "toy", factory))
+        assertEquals(listOf("synthetic"), events)
+        assertEquals("toy", runDay(1, 1, "toy") { untraced })
+        assertEquals(listOf("synthetic"), events)
+    }
+
+    @Test
+    fun `fixture and raw text runners use the same selected parser and solver with an injected tracer`() {
+        val input = "  synthetic,fixture\n\n"
+        day().resolve("input_test.txt").writeText(input)
+        val calls = mutableListOf<String>()
+        val events = mutableListOf<Pair<String, Map<String, Any?>>>()
+        val trace = TraceSink { type, payload -> events.add(type to payload()) }
+        val factory: (Int) -> Puzzle = { day ->
+            calls.add("load:$day")
+            object : Puzzle {
+                override val part1 = object : PuzzlePart<String> {
+                    override fun parse(input: String): String = error("Wrong part")
+                    override fun solve(data: String): Any = error("Wrong part")
+                }
+                override val part2 = object : PuzzlePart<List<String>> {
+                    override fun parse(input: String): List<String> {
+                        calls.add("parse:$input")
+                        return input.split(',')
+                    }
+                    override fun solve(data: List<String>): Any {
+                        calls.add("solve")
+                        trace.emit("synthetic") { mapOf("values" to data) }
+                        return data
+                    }
+                }
+            }
+        }
+        val fromFixture = runDay(1, 2, InputKind.EXAMPLE_SHARED, root = root, puzzle = factory)
+        val fromText = runDay(1, 2, input, factory)
+        assertEquals(listOf("  synthetic", "fixture\n\n"), fromFixture)
+        assertEquals(fromFixture, fromText)
+        assertEquals(List(2) { listOf("load:1", "parse:$input", "solve") }.flatten(), calls)
+        assertEquals(2, events.size)
+        assertEquals("synthetic" to mapOf("values" to fromFixture), events[0])
+        assertEquals(events[0], events[1])
     }
 
     @Test
@@ -202,4 +258,15 @@ private class ToyPuzzle : TypedPuzzle<String, Int> {
     override fun part1(data: String): Any = data.uppercase()
     override fun parse2(input: String): Int = input.trimEnd().length
     override fun part2(data: Int): Any = data
+}
+
+private class TraceReadyToyPuzzle(val trace: TraceSink = TraceSink.NONE) : Puzzle {
+    override val part1 = object : PuzzlePart<String> {
+        override fun parse(input: String): String = input
+        override fun solve(data: String): Any {
+            trace.emit("synthetic") { mapOf("value" to data) }
+            return data
+        }
+    }
+    override val part2 = part1
 }

@@ -82,8 +82,9 @@ fun exportReplay(root: Path, visualization: Visualization, part: Int, kind: Inpu
 fun replayInputs(visualization: Visualization, part: Int) = listOf(ReplayInput("example", "Main example", InputKind.EXAMPLE)) +
     visualization.examples(part) + ReplayInput("personal", "Personal input", InputKind.REAL_SHARED)
 
-fun exportDashboard(root: Path, kind: InputKind? = null, catalogEntries: List<Visualization> = visualizations): Path {
-    val output = root.resolve(if (kind == null) "build/visualizer/dashboard" else "build/visualizer/dashboard-${kind.name.lowercase()}")
+fun exportDashboard(root: Path, kind: InputKind? = null, catalogEntries: List<Visualization> = visualizations,
+    destination: Path? = null, live: Boolean = false, token: String = ""): Path {
+    val output = destination ?: root.resolve(if (kind == null) "build/visualizer/dashboard" else "build/visualizer/dashboard-${kind.name.lowercase()}")
     Files.createDirectories(output)
     val entries = catalogEntries.map { visualization ->
         val parts = (1..2).map { part ->
@@ -91,7 +92,7 @@ fun exportDashboard(root: Path, kind: InputKind? = null, catalogEntries: List<Vi
                 listOf(ReplayInput("selected", kind.name, kind))
             val inputs = selected.map { input ->
                 val directory = "day%02d-part%d-%s".format(visualization.day, part, input.id)
-                exportReplay(root, visualization, part, input.kind, output.resolve(directory), dashboard = true, input = input)
+                if (!live) exportReplay(root, visualization, part, input.kind, output.resolve(directory), dashboard = true, input = input)
                 mapOf("id" to input.id, "name" to input.name, "href" to "$directory/index.html")
             }
             mapOf("part" to part, "inputs" to inputs)
@@ -99,7 +100,7 @@ fun exportDashboard(root: Path, kind: InputKind? = null, catalogEntries: List<Vi
         mapOf("day" to visualization.day, "name" to visualization.name, "description" to visualization.description, "parts" to parts)
     }
     val catalog = TraceRecorder()
-    catalog.emit("catalog") { mapOf("kind" to (kind?.name ?: "EXAMPLES + PERSONAL"), "days" to entries) }
+    catalog.emit("catalog") { mapOf("kind" to (kind?.name ?: "EXAMPLES + PERSONAL"), "days" to entries, "live" to live, "token" to token) }
     Files.writeString(output.resolve("catalog.js"), "window.CATALOG = ${catalog.toJson("Visualization dashboard")}.events[0].data;\n")
     for ((source, destination) in listOf("dashboard.html" to "index.html", "dashboard.js" to "dashboard.js", "style.css" to "style.css")) {
         Files.writeString(output.resolve(destination), Files.readString(root.resolve("framework/visualizer/$source")))
@@ -108,12 +109,25 @@ fun exportDashboard(root: Path, kind: InputKind? = null, catalogEntries: List<Vi
 }
 
 fun main(args: Array<String>) {
-    require(args.size in 2..3) { "Expected project directory, input kind, and optional browser flag" }
-    showVisualization(exportDashboard(Path.of(args[0]), args[1].takeIf { it.isNotEmpty() }?.let(InputKind::valueOf)), args.getOrNull(2) == "true")
+    require(args.size in 2..4) { "Expected project directory, input kind, browser flag and optional offline flag" }
+    val root = Path.of(args[0])
+    val kind = args[1].takeIf { it.isNotEmpty() }?.let(InputKind::valueOf)
+    if (args.getOrNull(3) == "true") showVisualization(exportDashboard(root, kind), args.getOrNull(2) == "true")
+    else {
+        val server = VisualizationServer(root, kind)
+        Runtime.getRuntime().addShutdownHook(Thread { server.close() })
+        server.start()
+        println("Dashboard running at ${server.uri}. Stop this Gradle task to shut it down.")
+        showVisualizationUrl(server.uri, args.getOrNull(2) == "true")
+    }
 }
 
 fun showVisualization(page: Path, open: Boolean, browse: (URI) -> Unit = ::browseVisualization, report: (String) -> Unit = ::println) {
     val uri = page.toAbsolutePath().toUri()
+    showVisualizationUrl(uri, open, browse, report)
+}
+
+fun showVisualizationUrl(uri: URI, open: Boolean, browse: (URI) -> Unit = ::browseVisualization, report: (String) -> Unit = ::println) {
     report("Open $uri")
     if (!open) return
     try {

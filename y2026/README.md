@@ -55,27 +55,37 @@ The `runDay` function returns the answer without printing, asserting, or submitt
 
 ## Visualization dashboard
 
-Export an offline dashboard with both parts of Days 3 and 6, then open the printed
-`index.html` in a browser:
+Start a local dashboard for both parts of Days 3 and 6:
 
 ```sh
 ./gradlew visualize
-# Export and open in the default browser (including from an IDE Gradle run configuration):
+# Start and open in the default browser (including from an IDE Gradle run configuration):
 ./gradlew visualize -Popen
-# Optional: export only the canonical examples, without personal inputs:
-./gradlew visualize -Pkind=EXAMPLE
+# Optional: generate a standalone offline dashboard and every recording:
+./gradlew visualize -Poffline -Popen
 ```
 
-Run from `y2026/`. The default dashboard includes all examples and personal inputs
+Run from `y2026/`. Startup only builds the catalog, not the recordings. The dashboard offers all examples and personal inputs
 for each part. Day 3 includes its canonical examples plus all 16 additional regression
 examples; Day 6 includes its canonical example for each part. Select an input independently
-under each part, then follow its link. Use **All visualizations** to return.
-Output is under `build/visualizer/dashboard/`. **This export contains personal-input data**;
-share it deliberately. Explicit `-Pkind=EXAMPLE` or `-Pkind=REAL_SHARED` exports a separate
-single-kind dashboard. No web server or frontend dependencies are required.
-Add `-Popen` to launch the exported page in your default browser after export.
+under each part, then click **Run**. The local JVM records only that selection and opens
+the replay. **Run** reuses its recording for the current server session; **Run again**
+records it afresh. Use **All visualizations** to return. After editing solver code,
+restart the Gradle task to compile and run the new code. Stop the IDE task to shut down
+the server. Requests are processed sequentially, so a long recording can delay other requests.
+
+The server binds only to `127.0.0.1` on a random port. It accepts registered selections,
+not arbitrary commands or file paths. Run requests require a session token and reject
+foreign origins/hosts. Recordings live under ignored `build/visualizer/live-<session>/`.
+Restarting creates a new cache; it never reuses stale recordings from an older build.
+
+`-Poffline` retains the standalone export under `build/visualizer/dashboard/` and runs
+every selection up front. **Recordings contain selected-input data**; share deliberately.
+Explicit `-Pkind=EXAMPLE` or `-Pkind=REAL_SHARED` limits the offered input kind.
+No frontend dependencies are required; the local server uses the JDK.
+Add `-Popen` to launch the dashboard in your default browser.
 Without it, no browser is launched. If launching is unavailable, the task prints a
-warning and a `file:///` URL you can open manually. In the IDE, select the `y2026`
+warning and a URL you can open manually. In the IDE, select the `y2026`
 Gradle project and enter `visualize -Popen` as the tasks and arguments.
 
 Day 3 shows recorded candidate corners, rejected and accepted squares, and rotation

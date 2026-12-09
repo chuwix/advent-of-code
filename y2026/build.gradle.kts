@@ -75,10 +75,10 @@ tasks.register<JavaExec>("visualizeDay06") {
 
 tasks.register<JavaExec>("visualize") {
     group = "advent of code"
-    description = "Export all example and personal replays (-Popen to open; optional -Pkind limits input kind)."
+    description = "Start the on-demand dashboard (-Popen; -Poffline exports all replays instead)."
     dependsOn(tasks.testClasses)
     classpath = sourceSets.test.get().runtimeClasspath
     mainClass = "aoc.VisualizeKt"
     args(projectDir.absolutePath, providers.gradleProperty("kind").orElse("").get(),
-        providers.gradleProperty("open").isPresent.toString())
+        providers.gradleProperty("open").isPresent.toString(), providers.gradleProperty("offline").isPresent.toString())
 }

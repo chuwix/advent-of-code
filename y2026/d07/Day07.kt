@@ -32,7 +32,7 @@ class Day07 : Puzzle {
 @JvmInline
 value class Label(val label: String)
 
-sealed interface Instruction {
+sealed class Instruction {
     companion object {
         fun parseLine(input: String): Pair<Label, Instruction> {
             return Position.parseLine(input)
@@ -42,16 +42,18 @@ sealed interface Instruction {
         }
     }
 
-    fun evaluate(instructions: Map<Label, Instruction>): Pair<Int, Int>
+    abstract val baseLabel: Label
+    abstract fun evaluate(instructions: Map<Label, Instruction>): Pair<Int, Int>
 }
 
-data class Position(val position: Pair<Int, Int>) : Instruction {
+data class Position(override val baseLabel: Label, val position: Pair<Int, Int>) : Instruction() {
     companion object {
         private val regex: Regex = Regex("""(\w+) is at (\d+),(\d+)""")
 
         fun parseLine(input: String): Pair<Label, Instruction>? = regex.find(input)?.let {
             val (label, x, y) = it.destructured
-            Pair(Label(label), Position(Pair(x.toInt(), y.toInt())))
+            val baseLabel = Label(label)
+            Pair(baseLabel, Position(baseLabel, Pair(x.toInt(), y.toInt())))
         }
     }
 
@@ -60,13 +62,14 @@ data class Position(val position: Pair<Int, Int>) : Instruction {
     }
 }
 
-data class Offset(val offset: Pair<Int, Int>, val relativeTo: Label) : Instruction {
+data class Offset(override val baseLabel: Label, val offset: Pair<Int, Int>, val relativeTo: Label) : Instruction() {
     companion object {
         private val regex: Regex = Regex("""(\w+) is ([+-]\d+),([+-]\d+) from (\w+)""")
 
         fun parseLine(input: String): Pair<Label, Instruction>? = regex.find(input)?.let {
             val (label, dx, dy, relativeTo) = it.destructured
-            Pair(Label(label), Offset(Pair(dx.toInt(), dy.toInt()), Label(relativeTo)))
+            val baseLabel = Label(label)
+            Pair(baseLabel, Offset(baseLabel, Pair(dx.toInt(), dy.toInt()), Label(relativeTo)))
         }
     }
 
@@ -75,13 +78,14 @@ data class Offset(val offset: Pair<Int, Int>, val relativeTo: Label) : Instructi
     }
 }
 
-data class Between(val label1: Label, val label2: Label) : Instruction {
+data class Between(override val baseLabel: Label, val label1: Label, val label2: Label) : Instruction() {
     companion object {
         private val regex: Regex = Regex("""(\w+) is between (\w+) and (\w+)""")
 
         fun parseLine(input: String): Pair<Label, Instruction>? = regex.find(input)?.let {
             val (label, label1, label2) = it.destructured
-            Pair(Label(label), Between(Label(label1), Label(label2)))
+            val baseLabel = Label(label)
+            Pair(baseLabel, Between(baseLabel, Label(label1), Label(label2)))
         }
     }
 

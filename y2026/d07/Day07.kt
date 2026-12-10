@@ -9,22 +9,16 @@ class Day07 : Puzzle {
             return input
                 .trim()
                 .splitToSequence('\n')
-                .map { Instruction.parse(it) }
-                .let { instructions ->
-                    buildMap {
-                        instructions.forEach {
-                            getOrPut(it.baseLabel) { mutableListOf() }
-                                .add(it)
-                        }
-                    }
-                }
+                .flatMap { Instruction.parse(it) }
+                .groupBy { it.baseLabel }
                 .run { Instructions(this) }
         }
 
         override fun solve(data: Instructions): Any {
             return data
                 .evaluate(Label("SHOVEL"))
-                .run { "$first,$second" }
+                ?.run { "$first,$second" }
+                ?: throw IllegalStateException("No label found")
         }
     }
 
@@ -34,7 +28,8 @@ class Day07 : Puzzle {
         override fun solve(data: Instructions): Any {
             return data
                 .evaluate(Label("X"))
-                .run { "$first,$second" }
+                ?.run { "$first,$second" }
+                ?: throw IllegalStateException("No label found")
         }
     }
 }
@@ -42,43 +37,31 @@ class Day07 : Puzzle {
 @JvmInline
 value class Label(val label: String)
 
-class Instructions(val rules: Map<Label, MutableList<Instruction>>) {
-    companion object ReverseMaps {
-        val reverse: MutableMap<Any, Map<Label, Instruction>> = mutableMapOf()
-    }
+class Instructions(val rules: Map<Label, List<Instruction>>) {
+    val mapped: MutableMap<Label, Pair<Int, Int>?> = mutableMapOf()
 
-    fun evaluate(label: Label): Pair<Int, Int> {
-        return rules.getOrElse(label) { deduce(label) }
-            .evaluate(this)
-    }
-
-    fun deduce(label: Label): Position {
-        return this.reverseMap[label].deduce(this, label)
-    }
-
-    private val Instructions.reverseMap: Map<Label, Instruction>
-        get() {
-            return reverse.getOrPut(this) {
-                buildMap {
-                    values.forEach {
-                        when (it) {
-                            is Position -> {}
-                            is Offset -> put(it.relativeTo, it)
-                            is Between -> {
-                                put(it.label1, it)
-                                put(it.label2, it)
-                            }
-                        }
-                    }
-                }
-            }
+    fun evaluate(label: Label): Pair<Int, Int>? {
+        if (mapped.containsKey(label)) {
+            return mapped[label]
         }
+
+        mapped[label] = null
+        val position = rules
+            .getValue(label)
+            .firstNotNullOfOrNull { it.evaluate(this) }
+        if (position == null) {
+            mapped.remove(label)
+        } else {
+            mapped[label] = position
+        }
+        return position
+    }
 
 }
 
 sealed class Instruction {
     companion object {
-        fun parse(input: String): Instruction {
+        fun parse(input: String): List<Instruction> {
             return Position.parse(input)
                 ?: Offset.parse(input)
                 ?: Between.parse(input)
@@ -87,26 +70,23 @@ sealed class Instruction {
     }
 
     abstract val baseLabel: Label
-    abstract fun evaluate(instructions: Map<Label, Instruction>): Pair<Int, Int>
-    abstract fun deduce(instructions: Map<Label, Instruction>, openLabel: Label): Pair<Int, Int>
+    abstract fun evaluate(instructions: Instructions): Pair<Int, Int>?
 }
 
 data class Position(override val baseLabel: Label, val position: Pair<Int, Int>) : Instruction() {
     companion object {
         private val regex: Regex = Regex("""(\w+) is at (\d+),(\d+)""")
 
-        fun parse(input: String): Instruction? = regex.find(input)?.let {
+        fun parse(input: String): List<Instruction>? = regex.find(input)?.let {
             val (label, x, y) = it.destructured
-            Position(Label(label), Pair(x.toInt(), y.toInt()))
+            buildList {
+                add(Position(Label(label), Pair(x.toInt(), y.toInt())))
+            }
         }
     }
 
-    override fun evaluate(instructions: Map<Label, Instruction>): Pair<Int, Int> {
+    override fun evaluate(instructions: Instructions): Pair<Int, Int> {
         return position
-    }
-
-    override fun deduce(instructions: Map<Label, Instruction>, openLabel: Label): Pair<Int, Int> {
-        throw IllegalStateException("Nothing to deduce in Position; asked for $openLabel")
     }
 }
 
@@ -114,19 +94,18 @@ data class Offset(override val baseLabel: Label, val offset: Pair<Int, Int>, val
     companion object {
         private val regex: Regex = Regex("""(\w+) is ([+-]\d+),([+-]\d+) from (\w+)""")
 
-        fun parse(input: String): Instruction? = regex.find(input)?.let {
+        fun parse(input: String): List<Instruction>? = regex.find(input)?.let {
             val (label, dx, dy, relativeTo) = it.destructured
-            Offset(Label(label), Pair(dx.toInt(), dy.toInt()), Label(relativeTo))
+            val instruction = Offset(Label(label), Pair(dx.toInt(), dy.toInt()), Label(relativeTo))
+            buildList {
+                add(instruction)
+                add(Offset(instruction.relativeTo, -instruction.offset, instruction.baseLabel))
+            }
         }
     }
 
-    override fun evaluate(instructions: Map<Label, Instruction>): Pair<Int, Int> {
-        return instructions.evaluate(relativeTo) + offset
-    }
-
-    override fun deduce(instructions: Map<Label, Instruction>, openLabel: Label): Pair<Int, Int> {
-        check(relativeTo == openLabel)
-
+    override fun evaluate(instructions: Instructions): Pair<Int, Int>? {
+        return instructions.evaluate(relativeTo)?.let { it + offset }
     }
 }
 
@@ -134,19 +113,18 @@ data class Between(override val baseLabel: Label, val label1: Label, val label2:
     companion object {
         private val regex: Regex = Regex("""(\w+) is between (\w+) and (\w+)""")
 
-        fun parse(input: String): Instruction? = regex.find(input)?.let {
+        fun parse(input: String): List<Instruction>? = regex.find(input)?.let {
             val (label, label1, label2) = it.destructured
-            Between(Label(label), Label(label1), Label(label2))
+            buildList {
+                add(Between(Label(label), Label(label1), Label(label2)))
+            }
         }
     }
 
-    override fun evaluate(instructions: Map<Label, Instruction>): Pair<Int, Int> {
-        return (instructions.evaluate(label1) + instructions.evaluate(label2)) / 2
-    }
-
-    override fun deduce(instructions: Map<Label, Instruction>, openLabel: Label): Pair<Int, Int> {
-        check(label1 == openLabel || label2 == openLabel)
-
+    override fun evaluate(instructions: Instructions): Pair<Int, Int>? {
+        val i1 = instructions.evaluate(label1) ?: return null
+        val i2 = instructions.evaluate(label2) ?: return null
+        return (i1 + i2) / 2
     }
 }
 
@@ -155,7 +133,14 @@ private operator fun Pair<Int, Int>.plus(offset: Pair<Int, Int>): Pair<Int, Int>
     return Pair(this.first + offset.first, this.second + offset.second)
 }
 
+private operator fun Pair<Int, Int>.minus(offset: Pair<Int, Int>): Pair<Int, Int> {
+    return Pair(this.first - offset.first, this.second - offset.second)
+}
+
+private operator fun Pair<Int, Int>.unaryMinus(): Pair<Int, Int> {
+    return Pair(-this.first, -this.second)
+}
+
 private operator fun Pair<Int, Int>.div(num: Int): Pair<Int, Int> {
     return Pair(this.first / num, this.second / num)
 }
-

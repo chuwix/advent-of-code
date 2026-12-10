@@ -12,6 +12,11 @@
     const description = document.createElement("p"); description.textContent = day.description;
     const links = document.createElement("nav"); links.setAttribute("aria-label", `Day ${day.day} parts`);
     for (const part of day.parts) {
+      if (!part.inputs.length) {
+        const unavailable = document.createElement("p"); unavailable.className = "hint";
+        unavailable.textContent = `Part ${part.part}: no inputs for this filter.`;
+        links.append(unavailable); continue;
+      }
       const group = document.createElement("div"); group.className = "part-input";
       const label = document.createElement("label"); label.textContent = `Part ${part.part} input`;
       const select = document.createElement("select"); select.setAttribute("aria-label", `Day ${day.day}, part ${part.part} input`);

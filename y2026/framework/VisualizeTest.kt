@@ -29,7 +29,7 @@ class VisualizeTest {
     fun `dashboard exports registered parts with isolated input kinds and relative navigation`() {
         val assets = root.resolve("framework/visualizer")
         Files.createDirectories(assets)
-        for (name in listOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "style.css", "dashboard.html", "dashboard.js")) {
+        for (name in listOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "dependency-renderer.js", "style.css", "dashboard.html", "dashboard.js")) {
             Files.writeString(assets.resolve(name), "synthetic asset: $name")
         }
         val fixtures = root.resolve("d31")
@@ -79,6 +79,10 @@ class VisualizeTest {
 
     @Test
     fun `registered selections cover every additional example and personal input per part`() {
+        val day7 = visualizations.single { it.day == 7 }
+        assertEquals(listOf("example", "personal"), replayInputs(day7, 1).map { it.id })
+        assertEquals(listOf("personal"), replayInputs(day7, 2).map { it.id })
+        assertTrue(selectedReplayInputs(day7, 2, InputKind.EXAMPLE).isEmpty())
         val day3 = visualizations.single { it.day == 3 }
         assertEquals(11, replayInputs(day3, 1).size)
         assertEquals(9, replayInputs(day3, 2).size)

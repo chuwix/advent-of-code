@@ -8,7 +8,17 @@
     $("back").click(); check($("seek").value === "1", "Step backward failed");
     $("seek").value = $("seek").max;
     $("seek").dispatchEvent(new Event("input"));
-    check(/^(matched|winner|complete):/.test($("status").textContent), "Final state not reachable");
+    check(/^(matched|winner|complete|evaluation-outcome):/.test($("status").textContent), "Final state not reachable");
+    if (document.body.dataset.renderer === "dependencies") {
+      check(!$("dependency-tools").hidden, "Dependency inspection missing");
+      const outcome = window.TRACE.events.find(e => e.type === "evaluation-outcome");
+      if (outcome && !outcome.data.success) check(!$("diagnostic-outcome").hidden, "Failed diagnostic banner missing");
+      $("focus-neighbours").checked = false; $("focus-neighbours").dispatchEvent(new Event("change"));
+      $("focus-neighbours").checked = true; $("focus-neighbours").dispatchEvent(new Event("change"));
+      $("focus-label").value = "UNKNOWN_SYNTHETIC_LABEL"; $("focus-label").dispatchEvent(new Event("change"));
+      check($("dependency-info").textContent.includes("No recorded label"), "Unknown focus feedback missing");
+      $("focus-label").value = window.TRACE.events[0].data.target; $("focus-label").dispatchEvent(new Event("change"));
+    }
     if (window.REPLAY_NAV) {
       check(!$("dashboard").hidden && $("dashboard").getAttribute("href") === "../index.html", "Dashboard navigation missing");
     }

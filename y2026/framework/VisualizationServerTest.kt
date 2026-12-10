@@ -16,7 +16,7 @@ class VisualizationServerTest {
     fun `startup is lazy and only registered authenticated posts run and refresh recordings`() {
         val assets = root.resolve("framework/visualizer")
         Files.createDirectories(assets)
-        for (name in listOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "style.css", "dashboard.html", "dashboard.js"))
+        for (name in listOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "dependency-renderer.js", "style.css", "dashboard.html", "dashboard.js"))
             Files.writeString(assets.resolve(name), "synthetic $name")
         var runs = 0
         var fail = false

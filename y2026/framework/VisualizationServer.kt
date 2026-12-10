@@ -20,11 +20,11 @@ class VisualizationServer(
     val uri: URI = URI.create("http://127.0.0.1:${server.address.port}/index.html")
     private data class Selection(val visualization: Visualization, val part: Int, val input: ReplayInput)
     private val selections = catalog.flatMap { day -> (1..2).flatMap { part ->
-        val inputs = if (kind == null) replayInputs(day, part) else listOf(ReplayInput("selected", kind.name, kind))
+        val inputs = selectedReplayInputs(day, part, kind)
         inputs.map { input -> "day%02d-part%d-%s".format(day.day, part, input.id) to Selection(day, part, input) }
     } }.toMap()
     private val ready = mutableSetOf<String>()
-    private val assets = setOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "style.css", "trace.js")
+    private val assets = setOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "dependency-renderer.js", "style.css", "trace.js")
 
     init {
         exportDashboard(root, kind, catalog, output, live = true, token = token)

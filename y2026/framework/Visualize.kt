@@ -7,9 +7,12 @@ import java.net.URI
 import y2026.d03.Day03
 import y2026.d03.Day03Examples
 import y2026.d06.Day06
+import y2026.d07.Day07
 
 data class Visualization(val day: Int, val name: String, val description: String,
-    val examples: (Int) -> List<ReplayInput> = { emptyList() }, val puzzle: (InputKind, TraceSink) -> Puzzle)
+    val examples: (Int) -> List<ReplayInput> = { emptyList() },
+    val hasExample: (Int) -> Boolean = { true }, val diagnostic: Boolean = false,
+    val puzzle: (InputKind, TraceSink) -> Puzzle)
 
 data class ReplayInput(val id: String, val name: String, val kind: InputKind, val text: String? = null)
 
@@ -25,13 +28,15 @@ val visualizations = listOf(
             Day06(mapOf(1 to (11 to 20), 2 to (10 to 22), 3 to (12 to 20)), 7, trace)
         else Day06(trace = trace)
     },
+    Visualization(7, "Location dependencies", "Inspect existing rule directions, cache hits and blocked evaluation paths.",
+        hasExample = { it == 1 }, diagnostic = true) { _, trace -> Day07(trace) },
 )
 
 fun exportReplay(root: Path, visualization: Visualization, part: Int, kind: InputKind, output: Path, dashboard: Boolean = false,
     input: ReplayInput = ReplayInput("selected", kind.name, kind)) {
     Files.createDirectories(output)
     val assets = root.resolve("framework/visualizer")
-    for (name in listOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "style.css")) {
+    for (name in listOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "dependency-renderer.js", "style.css")) {
         Files.writeString(output.resolve(name), Files.readString(assets.resolve(name)))
     }
     val navigation = if (dashboard) "window.REPLAY_NAV = {home: '../index.html'};\n" else ""
@@ -53,7 +58,9 @@ fun exportReplay(root: Path, visualization: Visualization, part: Int, kind: Inpu
             writeEvent(mapOf("type" to "candidate-run", "data" to listOf(start, delta ?: List(10) { 0 }, masks.toString())))
             start = null; previous = null; delta = null; masks = StringBuilder()
         }
+        var diagnosticStarted = false
         val sink = TraceSink { type, payload ->
+            if (type == "dependencies") diagnosticStarted = true
             val data = payload()
             if (type == "candidate") {
                 val corners = (data.getValue("corners") as List<*>).map { it as Map<*, *> }
@@ -72,14 +79,23 @@ fun exportReplay(root: Path, visualization: Visualization, part: Int, kind: Inpu
             }
         }
         val factory: (Int) -> Puzzle = { visualization.puzzle(kind, sink) }
-        if (input.text != null) runDay(day = visualization.day, part = part, input = input.text, puzzle = factory)
-        else runDay(day = visualization.day, part = part, input = kind, root = root, puzzle = factory)
+        try {
+            val result = if (input.text != null) runDay(day = visualization.day, part = part, input = input.text, puzzle = factory)
+                else runDay(day = visualization.day, part = part, input = kind, root = root, puzzle = factory)
+            if (visualization.diagnostic) sink.emit("evaluation-outcome") { mapOf("success" to true, "message" to result.toString()) }
+        } catch (error: RuntimeException) {
+            if (!visualization.diagnostic || !diagnosticStarted) throw error
+            sink.emit("evaluation-outcome") {
+                mapOf("success" to false, "message" to "${error::class.simpleName}: ${error.message}")
+            }
+        }
         flushCandidates()
         writer.write("]};\n")
     }
 }
 
-fun replayInputs(visualization: Visualization, part: Int) = listOf(ReplayInput("example", "Main example", InputKind.EXAMPLE)) +
+fun replayInputs(visualization: Visualization, part: Int) = (if (visualization.hasExample(part))
+    listOf(ReplayInput("example", "Main example", InputKind.EXAMPLE)) else emptyList()) +
     visualization.examples(part) + ReplayInput("personal", "Personal input", InputKind.REAL_SHARED)
 
 fun exportDashboard(root: Path, kind: InputKind? = null, catalogEntries: List<Visualization> = visualizations,
@@ -88,8 +104,7 @@ fun exportDashboard(root: Path, kind: InputKind? = null, catalogEntries: List<Vi
     Files.createDirectories(output)
     val entries = catalogEntries.map { visualization ->
         val parts = (1..2).map { part ->
-            val selected = if (kind == null) replayInputs(visualization, part) else
-                listOf(ReplayInput("selected", kind.name, kind))
+            val selected = selectedReplayInputs(visualization, part, kind)
             val inputs = selected.map { input ->
                 val directory = "day%02d-part%d-%s".format(visualization.day, part, input.id)
                 if (!live) exportReplay(root, visualization, part, input.kind, output.resolve(directory), dashboard = true, input = input)
@@ -106,6 +121,12 @@ fun exportDashboard(root: Path, kind: InputKind? = null, catalogEntries: List<Vi
         Files.writeString(output.resolve(destination), Files.readString(root.resolve("framework/visualizer/$source")))
     }
     return output.resolve("index.html").toAbsolutePath()
+}
+
+fun selectedReplayInputs(visualization: Visualization, part: Int, kind: InputKind?): List<ReplayInput> = when {
+    kind == null -> replayInputs(visualization, part)
+    kind in listOf(InputKind.EXAMPLE, InputKind.EXAMPLE_SHARED) && !visualization.hasExample(part) -> emptyList()
+    else -> listOf(ReplayInput("selected", kind.name, kind))
 }
 
 fun main(args: Array<String>) {

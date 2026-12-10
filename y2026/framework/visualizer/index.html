@@ -5,6 +5,7 @@
 <body>
 <header><a id="dashboard" hidden>← All visualizations</a><span class="eyebrow">ADVENT OF CODE / COMPUTATION REPLAY</span><h1 id="title">Replay</h1>
 <p>Recorded decisions, not a second solver. Drag to pan · scroll to zoom.</p></header>
+<p id="diagnostic-outcome" role="alert" hidden></p>
 <main><section class="stage"><canvas id="scene" aria-label="Recorded graph and grid visualization"></canvas>
 <div class="legend"><span id="legend0"></span><span id="legend1" class="anchor"></span><span id="legend2" class="target"></span><span id="legend3" class="removed"></span></div></section>
 <aside><h2>Playback</h2><p id="status" role="status" aria-live="polite"></p>
@@ -13,6 +14,9 @@
 <label>Events per second <select id="speed"><option>1</option><option selected>4</option><option>12</option><option>30</option></select></label>
 <label><input id="labels" type="checkbox" checked> Labels</label><button id="fit">Fit view</button>
 <dl><dt id="heading0"></dt><dd id="detail0">—</dd><dt id="heading1"></dt><dd id="detail1">—</dd><dt id="heading2"></dt><dd id="detail2">—</dd></dl>
+<section id="dependency-tools" hidden><label>Inspect label <input id="focus-label" type="text" placeholder="X or SHOVEL"></label>
+<label><input id="focus-neighbours" type="checkbox" checked> Focus label and its relationships</label>
+<p class="hint">Click a node to inspect its relationships, or enter any recorded label.</p><p id="dependency-info" class="hint"></p></section>
 <p class="hint">Seeking restores a checkpoint and replays recorded events. The computation never runs in this page.</p></aside></main>
-<script src="trace.js"></script><script src="timeline.js"></script><script src="graph-renderer.js"></script><script src="grid-renderer.js"></script><script src="player.js"></script>
+<script src="trace.js"></script><script src="timeline.js"></script><script src="graph-renderer.js"></script><script src="grid-renderer.js"></script><script src="dependency-renderer.js"></script><script src="player.js"></script>
 </body></html>

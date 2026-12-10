@@ -6,10 +6,26 @@
   const renderer = Renderers[trace.events[0]?.type](trace);
   document.body.dataset.renderer = trace.events[0].type;
   const timeline = new Replay.Timeline(trace.events);
+  const outcome = trace.events.find(e => e.type === "evaluation-outcome");
+  if (outcome && !outcome.data.success) {
+    $("diagnostic-outcome").hidden = false;
+    $("diagnostic-outcome").textContent = `FAILED DIAGNOSTIC — no answer: ${outcome.data.message}`;
+  }
   trace.events = timeline.events;
   const canvas = $("scene"), ctx = canvas.getContext("2d");
+  if (renderer.focus) {
+    $("dependency-tools").hidden = false;
+    $("focus-label").value = renderer.target;
+    const refocus = () => {
+      $("dependency-info").textContent = renderer.focus($("focus-label").value.trim(), $("focus-neighbours").checked);
+      fit(true); draw();
+    };
+    $("focus-label").onchange = refocus;
+    $("focus-neighbours").onchange = refocus;
+    $("dependency-info").textContent = renderer.focus(renderer.target, true);
+  }
   let index = 0, state = timeline.seek(0), playing = false, last = null, elapsed = 0;
-  let camera = { x: 0, y: 0, scale: 1 }, drag = null, needsFit = true;
+  let camera = { x: 0, y: 0, scale: 1 }, drag = null, needsFit = true, moved = false;
   $("title").textContent = document.title = trace.title;
   $("seek").max = trace.events.length;
   renderer.headings.forEach((text, i) => { $("heading" + i).textContent = text; });
@@ -64,13 +80,20 @@
   $("seek").oninput = e => { setPlaying(false); show(Number(e.target.value)); };
   $("labels").onchange = draw;
   $("fit").onclick = () => { fit(true); draw(); };
-  canvas.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); };
+  canvas.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY }; moved = false; canvas.setPointerCapture(e.pointerId); };
   canvas.onpointermove = e => {
     if (!drag) return;
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 2) moved = true;
     camera.x += e.clientX - drag.x; camera.y += e.clientY - drag.y;
     drag = { x: e.clientX, y: e.clientY }; draw();
   };
   canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
+  canvas.onclick = e => {
+    if (!renderer.pick || moved) return;
+    const rect = canvas.getBoundingClientRect();
+    const label = renderer.pick((e.clientX - rect.left - camera.x) / camera.scale, (e.clientY - rect.top - camera.y) / camera.scale);
+    if (label) { $("focus-label").value = label; $("focus-label").onchange(); }
+  };
   canvas.addEventListener("wheel", e => {
     e.preventDefault();
     const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;

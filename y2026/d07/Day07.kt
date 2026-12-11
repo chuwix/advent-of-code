@@ -3,6 +3,11 @@ package y2026.d07
 import aoc.Puzzle
 import aoc.PuzzlePart
 import aoc.TraceSink
+import aoc.lib.smt.NumberDomain
+import aoc.lib.smt.SmtScope
+import aoc.lib.smt.smt
+import de.uni_freiburg.informatik.ultimate.logic.Script.LBool
+import de.uni_freiburg.informatik.ultimate.logic.Term
 
 class Day07(private val trace: TraceSink = TraceSink.NONE) : Puzzle {
     override val part1 = object : PuzzlePart<Instructions> {
@@ -10,7 +15,7 @@ class Day07(private val trace: TraceSink = TraceSink.NONE) : Puzzle {
             return input
                 .trim()
                 .splitToSequence('\n')
-                .flatMap { Instruction.parse(it) }
+                .map { Instruction.parse(it) }
                 .groupBy { it.baseLabel }
                 .run { Instructions(this, trace) }
         }
@@ -19,8 +24,7 @@ class Day07(private val trace: TraceSink = TraceSink.NONE) : Puzzle {
             data.observeGraph("SHOVEL")
             return data
                 .evaluate(Label("SHOVEL"))
-                ?.run { "$first,$second" }
-                ?: throw IllegalStateException("No label found")
+                .run { "$first,$second" }
         }
     }
 
@@ -28,46 +32,52 @@ class Day07(private val trace: TraceSink = TraceSink.NONE) : Puzzle {
         override fun parse(input: String): Instructions = part1.parse(input)
 
         override fun solve(data: Instructions): Any {
-            data.observeGraph("X")
-            return data
-                .evaluate(Label("X"))
-                ?.run { "$first,$second" }
-                ?: throw IllegalStateException("No label found")
+            return smt(NumberDomain.REAL) {
+                data.evaluateCheats()
+                val target = Label("X")
+                val status = solver.checkSat()
+                check(status == LBool.SAT) { "Cannot check X's uniqueness: SMT returned $status" }
+                val (xValue, yValue) = intValues(target.toSymbol("_x"), target.toSymbol("_y"))
+
+//                data.observeGraph("X")
+//                data.evaluate(target).run { "$first,$second" }
+                "$xValue,$yValue"
+            }
         }
     }
 }
 
 @JvmInline
-value class Label(val label: String)
+value class Label(val label: String) {
+    context(smt: SmtScope)
+    fun toSymbol(suffix: String? = null): Term = smt.numberConst(label + suffix)
+}
 
 class Instructions(val rules: Map<Label, List<Instruction>>, private val trace: TraceSink = TraceSink.NONE) {
-    val mapped: MutableMap<Label, Pair<Int, Int>?> = mutableMapOf()
+    fun evaluate(label: Label): Pair<Int, Int> {
+        context(mutableMapOf<Label, Pair<Int, Int>>(), trace) {
+            return evaluateInternal(label)
+        }
+    }
 
-    fun evaluate(label: Label): Pair<Int, Int>? {
-        trace.emit("evaluation-enter") { mapOf("label" to label.label) }
-        if (mapped.containsKey(label)) {
-            trace.emit("evaluation-cache") {
-                mapOf("label" to label.label, "position" to mapped[label]?.let { listOf(it.first, it.second) })
-            }
-            return mapped[label]
-        }
+    context(smt: SmtScope)
+    fun evaluateCheats() {
+        rules.values
+            .flatten()
+            .forEach { it.evaluateCheat() }
+    }
 
-        mapped[label] = null
-        val position = rules
-            .getValue(label)
-            .firstNotNullOfOrNull {
-                trace.emit("evaluation-rule") { mapOf("label" to label.label, "rule" to it.observation()) }
-                it.evaluate(this)
+    companion object {
+        context(instructions: Instructions, mapped: MutableMap<Label, Pair<Int, Int>>, trace: TraceSink)
+        fun evaluateInternal(label: Label): Pair<Int, Int> =
+            traceEvaluation(label) {
+                instructions.rules
+                    .getValue(label)
+                    .firstNotNullOf {
+                        emit("evaluation-rule") { mapOf("label" to label.label, "rule" to it.observation()) }
+                        it.evaluate()
+                    }
             }
-        if (position == null) {
-            mapped.remove(label)
-        } else {
-            mapped[label] = position
-        }
-        trace.emit("evaluation-result") {
-            mapOf("label" to label.label, "position" to position?.let { listOf(it.first, it.second) })
-        }
-        return position
     }
 
     fun observeGraph(target: String) {
@@ -79,32 +89,41 @@ class Instructions(val rules: Map<Label, List<Instruction>>, private val trace: 
 
 sealed class Instruction {
     companion object {
-        fun parse(input: String): List<Instruction> {
-            return Position.parse(input)
+        fun parse(input: String): Instruction =
+            Position.parse(input)
                 ?: Offset.parse(input)
                 ?: Between.parse(input)
                 ?: throw IllegalStateException("No $Instruction matched for '$input'")
-        }
     }
 
     abstract val baseLabel: Label
-    abstract fun evaluate(instructions: Instructions): Pair<Int, Int>?
+
+    context(instructions: Instructions, mapped: MutableMap<Label, Pair<Int, Int>>, trace: TraceSink)
+    abstract fun evaluate(): Pair<Int, Int>
+
+    context(smt: SmtScope)
+    abstract fun evaluateCheat()
 }
 
 data class Position(override val baseLabel: Label, val position: Pair<Int, Int>) : Instruction() {
     companion object {
         private val regex: Regex = Regex("""(\w+) is at (\d+),(\d+)""")
 
-        fun parse(input: String): List<Instruction>? = regex.find(input)?.let {
+        fun parse(input: String): Instruction? = regex.find(input)?.let {
             val (label, x, y) = it.destructured
-            buildList {
-                add(Position(Label(label), Pair(x.toInt(), y.toInt())))
-            }
+            Position(Label(label), Pair(x.toInt(), y.toInt()))
         }
     }
 
-    override fun evaluate(instructions: Instructions): Pair<Int, Int> {
+    context(instructions: Instructions, mapped: MutableMap<Label, Pair<Int, Int>>, trace: TraceSink)
+    override fun evaluate(): Pair<Int, Int> {
         return position
+    }
+
+    context(smt: SmtScope)
+    override fun evaluateCheat() = with(smt) {
+        add(baseLabel.toSymbol("_x") eq int(position.first))
+        add(baseLabel.toSymbol("_y") eq int(position.second))
     }
 }
 
@@ -112,18 +131,21 @@ data class Offset(override val baseLabel: Label, val offset: Pair<Int, Int>, val
     companion object {
         private val regex: Regex = Regex("""(\w+) is ([+-]\d+),([+-]\d+) from (\w+)""")
 
-        fun parse(input: String): List<Instruction>? = regex.find(input)?.let {
+        fun parse(input: String): Instruction? = regex.find(input)?.let {
             val (label, dx, dy, relativeTo) = it.destructured
-            val instruction = Offset(Label(label), Pair(dx.toInt(), dy.toInt()), Label(relativeTo))
-            buildList {
-                add(instruction)
-                add(Offset(instruction.relativeTo, -instruction.offset, instruction.baseLabel))
-            }
+            Offset(Label(label), Pair(dx.toInt(), dy.toInt()), Label(relativeTo))
         }
     }
 
-    override fun evaluate(instructions: Instructions): Pair<Int, Int>? {
-        return instructions.evaluate(relativeTo)?.let { it + offset }
+    context(instructions: Instructions, mapped: MutableMap<Label, Pair<Int, Int>>, trace: TraceSink)
+    override fun evaluate(): Pair<Int, Int> {
+        return Instructions.evaluateInternal(relativeTo) + offset
+    }
+
+    context(smt: SmtScope)
+    override fun evaluateCheat() = with(smt) {
+        add(baseLabel.toSymbol("_x") eq relativeTo.toSymbol("_x") + int(offset.first))
+        add(baseLabel.toSymbol("_y") eq relativeTo.toSymbol("_y") + int(offset.second))
     }
 }
 
@@ -131,21 +153,25 @@ data class Between(override val baseLabel: Label, val label1: Label, val label2:
     companion object {
         private val regex: Regex = Regex("""(\w+) is between (\w+) and (\w+)""")
 
-        fun parse(input: String): List<Instruction>? = regex.find(input)?.let {
+        fun parse(input: String): Instruction? = regex.find(input)?.let {
             val (label, label1, label2) = it.destructured
-            buildList {
-                add(Between(Label(label), Label(label1), Label(label2)))
-            }
+            Between(Label(label), Label(label1), Label(label2))
         }
     }
 
-    override fun evaluate(instructions: Instructions): Pair<Int, Int>? {
-        val i1 = instructions.evaluate(label1) ?: return null
-        val i2 = instructions.evaluate(label2) ?: return null
+    context(instructions: Instructions, mapped: MutableMap<Label, Pair<Int, Int>>, trace: TraceSink)
+    override fun evaluate(): Pair<Int, Int> {
+        val i1 = Instructions.evaluateInternal(label1)
+        val i2 = Instructions.evaluateInternal(label2)
         return (i1 + i2) / 2
     }
-}
 
+    context(smt: SmtScope)
+    override fun evaluateCheat() = with(smt) {
+        add(int(2) * baseLabel.toSymbol("_x") eq (label1.toSymbol("_x") + label2.toSymbol("_x")))
+        add(int(2) * baseLabel.toSymbol("_y") eq (label1.toSymbol("_y") + label2.toSymbol("_y")))
+    }
+}
 
 private operator fun Pair<Int, Int>.plus(offset: Pair<Int, Int>): Pair<Int, Int> {
     return Pair(this.first + offset.first, this.second + offset.second)

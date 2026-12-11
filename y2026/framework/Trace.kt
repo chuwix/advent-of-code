@@ -9,6 +9,18 @@ fun interface TraceSink {
     }
 }
 
+context(trace: TraceSink)
+fun <T> traceBlock(
+    enter: () -> Map<String, Any?>,
+    exit: TraceSink.(T) -> Unit,
+    block: () -> T,
+): T {
+    trace.emit("evaluation-enter", enter)
+    val result = block()
+    trace.exit(result)
+    return result
+}
+
 /** Stores value snapshots, never references to a solver's mutable collections. */
 class TraceRecorder : TraceSink {
     private val events = mutableListOf<Map<String, Any?>>()
@@ -25,6 +37,7 @@ class TraceRecorder : TraceSink {
             require(key is String) { "Trace object keys must be strings" }
             key to snapshot(item)
         }
+
         is Iterable<*> -> value.map(::snapshot)
         else -> error("Unsupported trace value: ${value::class.simpleName}")
     }
@@ -32,21 +45,22 @@ class TraceRecorder : TraceSink {
 }
 
 internal fun traceJson(value: Any?): String = when (value) {
-        null -> "null"
-        is String -> buildString {
-            append('"')
-            for (char in value) {
-                when (char) {
-                    '"' -> append("\\\"")
-                    '\\' -> append("\\\\")
-                    else -> if (char < ' ' || char == '<' || char == '>' || char == '&' || char == '\u2028' || char == '\u2029') {
-                        append("\\u%04x".format(char.code))
-                    } else append(char)
-                }
+    null -> "null"
+    is String -> buildString {
+        append('"')
+        for (char in value) {
+            when (char) {
+                '"' -> append("\\\"")
+                '\\' -> append("\\\\")
+                else -> if (char < ' ' || char == '<' || char == '>' || char == '&' || char == '\u2028' || char == '\u2029') {
+                    append("\\u%04x".format(char.code))
+                } else append(char)
             }
-            append('"')
         }
-        is Map<*, *> -> value.entries.joinToString(",", "{", "}") { (key, item) -> "${traceJson(key)}:${traceJson(item)}" }
-        is Iterable<*> -> value.joinToString(",", "[", "]", transform = ::traceJson)
-        else -> value.toString()
+        append('"')
     }
+
+    is Map<*, *> -> value.entries.joinToString(",", "{", "}") { (key, item) -> "${traceJson(key)}:${traceJson(item)}" }
+    is Iterable<*> -> value.joinToString(",", "[", "]", transform = ::traceJson)
+    else -> value.toString()
+}

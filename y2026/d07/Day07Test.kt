@@ -22,6 +22,6 @@ class Day07Test {
     @Test
     fun `part 2 personal input`() {
         val result = runDay(day = 7, part = 2, input = InputKind.REAL_SHARED)
-        assertEquals("REPLACE_WITH_EXPECTED", result.toString())
+        assertEquals("13504,18329", result.toString())
     }
 }

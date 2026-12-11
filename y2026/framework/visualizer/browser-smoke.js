@@ -8,8 +8,8 @@
     $("back").click(); check($("seek").value === "1", "Step backward failed");
     $("seek").value = $("seek").max;
     $("seek").dispatchEvent(new Event("input"));
-    check(/^(matched|winner|complete|evaluation-outcome):/.test($("status").textContent), "Final state not reachable");
-    if (document.body.dataset.renderer === "dependencies") {
+    check(/^(matched|winner|complete|evaluation-outcome|smt-values):/.test($("status").textContent), "Final state not reachable");
+    if (["dependencies", "smt-problem"].includes(document.body.dataset.renderer)) {
       check(!$("dependency-tools").hidden, "Dependency inspection missing");
       const outcome = window.TRACE.events.find(e => e.type === "evaluation-outcome");
       if (outcome && !outcome.data.success) check(!$("diagnostic-outcome").hidden, "Failed diagnostic banner missing");
@@ -18,6 +18,12 @@
       $("focus-label").value = "UNKNOWN_SYNTHETIC_LABEL"; $("focus-label").dispatchEvent(new Event("change"));
       check($("dependency-info").textContent.includes("No recorded label"), "Unknown focus feedback missing");
       $("focus-label").value = window.TRACE.events[0].data.target; $("focus-label").dispatchEvent(new Event("change"));
+      if (document.body.dataset.renderer === "smt-problem") {
+        check($("detail2").textContent.includes("not a uniqueness proof"), "Model-value qualification missing");
+        check($("dependency-info").textContent.includes("(="), "Asserted equations missing");
+        $("seek").value = "1"; $("seek").dispatchEvent(new Event("input"));
+        check(!$("dependency-info").textContent.includes("(="), "Future equations leaked into early playback");
+      }
     }
     if (window.REPLAY_NAV) {
       check(!$("dashboard").hidden && $("dashboard").getAttribute("href") === "../index.html", "Dashboard navigation missing");

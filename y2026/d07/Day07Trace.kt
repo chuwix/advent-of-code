@@ -1,31 +1,17 @@
 package y2026.d07
 
-import aoc.TraceSink
-import aoc.traceBlock
-
-context(mapped: MutableMap<Label, Pair<Int, Int>>, trace: TraceSink)
-internal fun traceEvaluation(label: Label, evaluate: TraceSink.() -> Pair<Int, Int>): Pair<Int, Int> {
-    var cacheHit = true
-    return traceBlock(
-        enter = { mapOf("label" to label.label) },
-        exit = { (x, y) ->
-            emit(if (cacheHit) "evaluation-cache" else "evaluation-result") {
-                mapOf("label" to label.label, "position" to listOf(x, y))
-            }
-        },
-    ) {
-        mapped.getOrPut(label) {
-            cacheHit = false
-            evaluate(trace)
-        }
+internal fun Instruction.observation(id: Int): Map<String, Any?> {
+    val labels = when (this) {
+        is Position -> listOf(baseLabel.label)
+        is Offset -> listOf(baseLabel.label, relativeTo.label)
+        is Between -> listOf(baseLabel.label, label1.label, label2.label)
     }
+    val description = when (this) {
+        is Position -> "${baseLabel.label} is at ${position.first},${position.second}"
+        is Offset -> "${baseLabel.label} is ${offset.first.signed()},${offset.second.signed()} from ${relativeTo.label}"
+        is Between -> "${baseLabel.label} is between ${label1.label} and ${label2.label}"
+    }
+    return mapOf("id" to id, "labels" to labels, "description" to description)
 }
 
-/** Describes existing rules only; no inferred directions or coordinate calculations. */
-internal fun Instruction.observation(): Map<String, Any?> = when (this) {
-    is Position -> mapOf("base" to baseLabel.label, "kind" to "Position", "dependencies" to emptyList<String>(),
-        "position" to listOf(position.first, position.second))
-    is Offset -> mapOf("base" to baseLabel.label, "kind" to "Offset", "dependencies" to listOf(relativeTo.label),
-        "offset" to listOf(offset.first, offset.second))
-    is Between -> mapOf("base" to baseLabel.label, "kind" to "Between", "dependencies" to listOf(label1.label, label2.label))
-}
+private fun Int.signed(): String = if (this >= 0) "+$this" else toString()

@@ -3,7 +3,6 @@ package y2026.d07
 import aoc.InputKind
 import aoc.runDay
 import kotlin.test.assertEquals
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 class Day07Test {

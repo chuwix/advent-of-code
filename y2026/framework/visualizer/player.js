@@ -52,6 +52,7 @@
     ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
     ctx.setTransform(ratio * camera.scale, 0, 0, ratio * camera.scale, ratio * camera.x, ratio * camera.y);
     renderer.draw(ctx, state, camera.scale, $("labels").checked);
+    if (renderer.inspect) $("dependency-info").textContent = renderer.inspect(state);
   }
   function show(next) {
     index = Math.max(0, Math.min(trace.events.length, next)); state = timeline.seek(index);

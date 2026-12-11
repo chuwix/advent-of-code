@@ -28,15 +28,15 @@ val visualizations = listOf(
             Day06(mapOf(1 to (11 to 20), 2 to (10 to 22), 3 to (12 to 20)), 7, trace)
         else Day06(trace = trace)
     },
-    Visualization(7, "Location dependencies", "Inspect existing rule directions, cache hits and blocked evaluation paths.",
-        hasExample = { it == 1 }, diagnostic = true) { _, trace -> Day07(trace) },
+    Visualization(7, "SMT constraint explorer", "Inspect asserted equations, satisfiability checks and requested model values.",
+        hasExample = { it == 1 }) { _, trace -> Day07(trace) },
 )
 
 fun exportReplay(root: Path, visualization: Visualization, part: Int, kind: InputKind, output: Path, dashboard: Boolean = false,
     input: ReplayInput = ReplayInput("selected", kind.name, kind)) {
     Files.createDirectories(output)
     val assets = root.resolve("framework/visualizer")
-    for (name in listOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "dependency-renderer.js", "style.css")) {
+    for (name in listOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "dependency-renderer.js", "smt-renderer.js", "style.css")) {
         Files.writeString(output.resolve(name), Files.readString(assets.resolve(name)))
     }
     val navigation = if (dashboard) "window.REPLAY_NAV = {home: '../index.html'};\n" else ""

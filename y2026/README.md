@@ -37,9 +37,7 @@ Use `-Pinput=filename` to override the selected fixture. Missing files fail with
 
 Both parts of Days 3 and 6 have interactive replays with all their examples and personal-input choices. Day 3 shows square candidates and corner occupancy; Day 6 shows graph pruning and reconstruction. Controls include play/pause, restart, forward/back steps, seek, speed, labels, fit view and pan/zoom.
 
-Day 7 adds a diagnostic dependency replay: evaluation requests, candidate rules, cached coordinates, cycle-blocked branches and unresolved results. Arrows mean **“needs”**; both branches of a `Between` rule are required. The renderer never invents reverse rules or solves coordinates. Inspect a label (default: the selected part's target) to see its incident relationships, or disable focus to view the full graph. Layout positions are not puzzle coordinates; resolved coordinates appear beside labels. Part 2 has personal input only because the task supplies no example for `X`.
-
-A Day 7 evaluation exception after graph recording begins produces a complete replay marked **FAILED DIAGNOSTIC — no answer**, so you can inspect the path that failed. Normal CLI/test runs still throw. Failures before recording starts remain recording errors.
+Day 7's SMT constraint explorer shows instruction relationships without directional arrows. Select a label to inspect its equations as they are asserted, then replay the existing satisfiability check (including elapsed time) and requested model values. Layout positions are not puzzle coordinates. This records the solver boundary, not its internal search; model values are not a uniqueness proof. Part 2 offers personal input only because the task supplies no example for `X`.
 
 In the IDE's Gradle configuration, use **`visualize -Popen`**. From a terminal:
 

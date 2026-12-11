@@ -24,7 +24,7 @@ class VisualizationServer(
         inputs.map { input -> "day%02d-part%d-%s".format(day.day, part, input.id) to Selection(day, part, input) }
     } }.toMap()
     private val ready = mutableSetOf<String>()
-    private val assets = setOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "dependency-renderer.js", "style.css", "trace.js")
+    private val assets = setOf("index.html", "player.js", "timeline.js", "graph-renderer.js", "grid-renderer.js", "dependency-renderer.js", "smt-renderer.js", "style.css", "trace.js")
 
     init {
         exportDashboard(root, kind, catalog, output, live = true, token = token)

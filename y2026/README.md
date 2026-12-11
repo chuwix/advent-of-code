@@ -6,6 +6,8 @@ Kotlin/JVM puzzle solutions, per-day JUnit regressions, download/scaffolding too
 
 Open **`y2026/` as the Gradle project** in IntelliJ IDEA, including when using a worktree. The build uses JDK 26. The wrapper downloads its pinned Gradle distribution; dependencies come from Maven Central. Run the commands below from `y2026/`, not the repository root.
 
+[SMTInterpol](https://ultimate.informatik.uni-freiburg.de/smtinterpol/) provides a pure-Java SMT solver. No native library setup is needed. Verify it with `./gradlew test --tests aoc.lib.smt.SmtSmokeTest`.
+
 ## Puzzle days
 
 Each `dNN/` contains its solution, tests, task description and input fixtures. `framework/` provides shared tooling; `lib/` contains reusable Kotlin utilities.

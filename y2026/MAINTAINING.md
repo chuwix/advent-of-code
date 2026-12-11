@@ -12,6 +12,7 @@ Read the [repository agent rules](../AGENTS.md) and [Kotlin agent rules](AGENTS.
 | `dNN/input_test.txt`, `input_test_p2.txt` | Canonical part examples, no duplicate candidate copies |
 | `dNN/input.txt`, optional `input_p2.txt`, `task.html` | Downloaded personal fixtures and source task text |
 | `lib/`, package `aoc.lib` | Reusable Kotlin helpers and their tests |
+| `lib/smt/`, package `aoc.lib.smt` | Puzzle-independent SMTInterpol helpers and their tests |
 | `framework/Puzzle.kt`, `Inputs.kt`, `RunDay.kt` | Typed execution, fixture resolution and CLI |
 | Other `framework/*.kt` | Scaffolding, downloading, trace recording, visualization registration/export/server and infrastructure tests |
 | `framework/visualizer/` | Shared dashboard/player, timeline, renderers, styles and browser/Node checks |

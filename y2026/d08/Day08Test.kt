@@ -20,16 +20,15 @@ class Day08Test {
     }
 
     @Test
-    @Disabled("Part two is locked; run fetchDay after unlocking it to set up its examples")
+    @Disabled("Test not specified in task")
     fun `part 2 example`() {
-        val result = runDay(day = 8, part = 2, input = InputKind.EXAMPLE)
+        val result = runDay(day = 8, part = 2, input = InputKind.EXAMPLE_SHARED)
         assertEquals("REPLACE_WITH_EXPECTED", result.toString())
     }
 
     @Test
-    @Disabled("Set the verified personal-input answer")
     fun `part 2 personal input`() {
         val result = runDay(day = 8, part = 2, input = InputKind.REAL_SHARED)
-        assertEquals("REPLACE_WITH_EXPECTED", result.toString())
+        assertEquals("ggmkngjwrtkngjmw", result.toString())
     }
 }

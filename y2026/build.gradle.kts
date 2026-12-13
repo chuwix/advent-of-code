@@ -8,6 +8,7 @@ repositories {
 
 dependencies {
     testImplementation("org.jsoup:jsoup:1.21.2")
+    testImplementation("de.uni-freiburg.informatik.ultimate:smtinterpol:2.5-1388-ga5a4ab0c")
     testImplementation(kotlin("test-junit5"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

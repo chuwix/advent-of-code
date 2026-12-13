@@ -3,3 +3,8 @@
 [data-renderer=grid] #legend3{color:#ff7d8a}
 [data-renderer=grid] .stage{min-height:600px}.part-input{flex:1;min-width:0}.part-input label{font-size:13px;color:#91a5bf;margin:0 0 12px}.part-input select{max-width:100%;font-size:13px}.part-input a{text-align:center}@media(max-width:600px){.day-card nav{flex-direction:column}}
 .part-input button{margin-top:8px;width:100%}.part-input [aria-disabled=true]{opacity:.5;pointer-events:none}
+/* Diagnostic metadata remains readable without interpreting diagram positions as coordinates. */
+#diagnostic-outcome { margin: 0 2rem 1rem; padding: 1rem; background: #482631; color: #ffd0d6; border: 1px solid #ff7b86; }
+#dependency-info { white-space: pre-wrap; max-height: 18rem; overflow: auto; }
+#dependency-tools input[type="text"] { width: 100%; box-sizing: border-box; }
+body[data-renderer="dependencies"] dd { overflow-wrap: anywhere; }

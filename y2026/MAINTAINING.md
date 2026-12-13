@@ -12,6 +12,7 @@ Read the [repository agent rules](../AGENTS.md) and [Kotlin agent rules](AGENTS.
 | `dNN/input_test.txt`, `input_test_p2.txt` | Canonical part examples, no duplicate candidate copies |
 | `dNN/input.txt`, optional `input_p2.txt`, `task.html` | Downloaded personal fixtures and source task text |
 | `lib/`, package `aoc.lib` | Reusable Kotlin helpers and their tests |
+| `lib/smt/`, package `aoc.lib.smt` | Puzzle-independent SMTInterpol helpers and their tests |
 | `framework/Puzzle.kt`, `Inputs.kt`, `RunDay.kt` | Typed execution, fixture resolution and CLI |
 | Other `framework/*.kt` | Scaffolding, downloading, trace recording, visualization registration/export/server and infrastructure tests |
 | `framework/visualizer/` | Shared dashboard/player, timeline, renderers, styles and browser/Node checks |
@@ -66,6 +67,10 @@ registered day + part + raw input
 Every additional example used by that part's tests must be selectable. Share its raw definition rather than copying text into the catalog or JavaScript. The current UI/export/server support both part numbers. Preserve stable unique input IDs; selection directory keys are `dayNN-partP-<input-id>`. The catalog contains `days[].parts[].inputs[]` with `id`, `name`, `href`; browser code must consume it, not maintain another day/input list.
 
 ### Observations and storage
+
+Day 7 records `smt-problem` (target, domain and instruction metadata), `smt-rule` (current instruction ID), `smt-assert` (asserted expression), `smt-check-start`, `smt-check-end` (status and elapsed nanoseconds as a decimal string), and `smt-values` (requested symbols and exact rational values as strings). `SmtScope` accepts an optional sink; `add`, `checkSat` and `rationalValues` observe existing solver calls. Direct `solver` calls bypass these hooks. Do not add assertions, satisfiability checks or model queries for visualization. Instruction IDs follow the existing grouped-rule iteration order. These events do not expose internal search or prove uniqueness. The renderer indexes immutable equations once; timeline checkpoints store only assertion counts, the current expression, check result and requested values rather than growing assertion histories. Failures propagate normally and incomplete recordings remain hidden.
+
+The retained dependency renderer accepts `dependencies` followed by `evaluation-enter`, `evaluation-rule`, `evaluation-cache`, `evaluation-result` and exporter-owned `evaluation-outcome` events. No current day registers this renderer: Day 7 now uses SMT rather than recursive evaluation. Rules describe recorded evaluation directions only; do not reuse this contract to suggest SMT evaluation order. `Visualization.hasExample(part)` omits nonexistent canonical examples from both live and offline selectors through `selectedReplayInputs`. Opt-in `diagnostic` registrations retain runtime evaluation exceptions only after a dependency graph has started, terminating the recording with an explicit unsuccessful outcome. Exceptions before graph initialization and non-diagnostic failures still propagate; incomplete recordings remain unservable. Diagnostic playback is evidence of a failed run, never a successful answer.
 
 `framework/Trace.kt` defines `TraceSink`, `TraceSink.NONE`, the in-memory snapshot recorder used by tests, and the JSON encoder. Inject a default no-op sink. Construct copied scalar/list/map payloads inside `emit` lambdas only; never capture mutable solver state for later evaluation. Place hooks after existing decisions without altering their order, conditions, mutations or short-circuit behavior. Corner occupancy in Day 3 is an observation snapshot, not a claim that every boolean operand was evaluated.
 

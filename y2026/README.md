@@ -6,6 +6,8 @@ Kotlin/JVM puzzle solutions, per-day JUnit regressions, download/scaffolding too
 
 Open **`y2026/` as the Gradle project** in IntelliJ IDEA, including when using a worktree. The build uses JDK 26. The wrapper downloads its pinned Gradle distribution; dependencies come from Maven Central. Run the commands below from `y2026/`, not the repository root.
 
+[SMTInterpol](https://ultimate.informatik.uni-freiburg.de/smtinterpol/) provides a pure-Java SMT solver. No native library setup is needed. Verify it with `./gradlew test --tests aoc.lib.smt.SmtSmokeTest`.
+
 ## Puzzle days
 
 Each `dNN/` contains its solution, tests, task description and input fixtures. `framework/` provides shared tooling; `lib/` contains reusable Kotlin utilities.
@@ -34,6 +36,8 @@ Use `-Pinput=filename` to override the selected fixture. Missing files fail with
 ## Visualization dashboard
 
 Both parts of Days 3 and 6 have interactive replays with all their examples and personal-input choices. Day 3 shows square candidates and corner occupancy; Day 6 shows graph pruning and reconstruction. Controls include play/pause, restart, forward/back steps, seek, speed, labels, fit view and pan/zoom.
+
+Day 7's SMT constraint explorer shows instruction relationships without directional arrows. Select a label to inspect its equations as they are asserted, then replay the existing satisfiability check (including elapsed time) and requested model values. Layout positions are not puzzle coordinates. This records the solver boundary, not its internal search; model values are not a uniqueness proof. Part 2 offers personal input only because the task supplies no example for `X`.
 
 In the IDE's Gradle configuration, use **`visualize -Popen`**. From a terminal:
 

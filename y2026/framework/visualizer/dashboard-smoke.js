@@ -2,12 +2,13 @@
   try {
     const check = (condition, message) => { if (!condition) throw new Error(message); };
     const cards = [...document.querySelectorAll('.day-card')];
-    check(cards.length === 2, 'Expected two registered days');
+    check(cards.length === CATALOG.days.length, 'Missing registered days');
     const links = [...document.querySelectorAll('.day-card a')];
-    check(links.length === 4, 'Expected both parts of each day');
+    check(links.length === CATALOG.days.flatMap(day => day.parts).filter(part => part.inputs.length).length, 'Missing available parts');
     for (const day of CATALOG.days) for (const part of day.parts) {
       const select = document.querySelector(`select[aria-label="Day ${day.day}, part ${part.part} input"]`);
       const link = document.querySelector(`a[aria-label="Day ${day.day}, part ${part.part}"]`);
+      if (!part.inputs.length) { check(!select && !link, 'Unavailable input must not link to a replay'); continue; }
       check(select.options.length === part.inputs.length, 'Missing input choice');
       for (const input of part.inputs) {
         select.value = input.href; select.dispatchEvent(new Event('change'));

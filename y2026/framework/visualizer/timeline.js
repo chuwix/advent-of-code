@@ -30,7 +30,9 @@
   function initial() {
     return { nodes: [], removed: [], degrees: {}, positions: [], anchors: [], part: 1,
       orientation: "", offset: [0, 0], highlight: [], winner: null, target: null, matched: false,
-      cells: [], candidate: null, accepted: [], checked: 0, total: null };
+      cells: [], candidate: null, accepted: [], checked: 0, total: null,
+      rules: [], stack: [], resolved: {}, blocked: [], unresolved: [], currentRule: null, outcome: null,
+      assertions: 0, expression: "", smtPhase: "Ready", checkResult: null, modelValues: [] };
   }
   function apply(state, event) {
     if (Array.isArray(event)) {
@@ -40,6 +42,24 @@
     }
     const d = copy(event.data);
     switch (event.type) {
+      case "smt-problem": Object.assign(state, initial(), { target: d.target }); break;
+      case "smt-rule": state.currentRule = d.id; state.expression = ""; state.smtPhase = "Building constraints"; break;
+      case "smt-assert": state.assertions++; state.expression = d.expression; break;
+      case "smt-check-start": state.smtPhase = "Checking satisfiability"; state.currentRule = null; break;
+      case "smt-check-end": state.smtPhase = "Check complete"; state.checkResult = d; break;
+      case "smt-values": state.smtPhase = "Model values returned (not a uniqueness proof)"; state.modelValues = d.values; break;
+      case "dependencies": Object.assign(state, initial(), d); break;
+      case "evaluation-enter": state.stack.push(d.label); state.currentRule = null; break;
+      case "evaluation-rule": state.currentRule = d.rule; break;
+      case "evaluation-cache":
+        if (d.position === null) state.blocked.push(d.label);
+        else state.resolved[d.label] = d.position;
+        state.stack.pop(); state.currentRule = null; break;
+      case "evaluation-result":
+        if (d.position === null) state.unresolved.push(d.label);
+        else state.resolved[d.label] = d.position;
+        state.stack.pop(); state.currentRule = null; break;
+      case "evaluation-outcome": state.outcome = d; break;
       case "graph": Object.assign(state, initial(), d); break;
       case "grid": Object.assign(state, initial(), d); break;
       case "candidate":
